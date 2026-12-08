@@ -1,0 +1,17 @@
+{
+  "id": "./admin-supabase.html",
+  "name": "Estação Admin | FlowCore Academy",
+  "short_name": "Admin TS",
+  "description": "Painel administrativo da FlowCore Academy.",
+  "lang": "pt-BR",
+  "start_url": "./admin-supabase.html",
+  "scope": "./admin-supabase.html",
+  "display": "standalone",
+  "background_color": "#061020",
+  "theme_color": "#061020",
+  "icons": [
+    { "src": "admin-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "admin-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "admin-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

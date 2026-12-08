@@ -6,7 +6,7 @@ const crmLeadPaths = [
 ];
 
 const defaultCourses = [
-  { id: "medidores-vazao", title: "Medidores de Vazão com Ênfase em Manutenção e Operação", description: "Curso comprado pelo Celso no protótipo real.", cover_path: "assets/capa-medidores.png" },
+  { id: "medidores-vazao", title: "Medidores de Vazão: Requisitos de Instalação & Troubleshooting", description: "Tecnologias, aplicações, montagem e troubleshooting de medidores de vazão.", cover_path: "assets/capa-medidores.png" },
   { id: "provadores-compactos", title: "Provadores Compacto", description: "Operação, prova e interpretação com provadores compactos.", cover_path: "assets/capa-provadores.png" },
   { id: "computadores-vazao", title: "Computadores de Vazão", description: "Configuração, operação e interpretação de computadores de vazão.", cover_path: "assets/computador-vazao2.png" },
   { id: "ia-dominio-tecnico", title: "IA para Domínio Técnico", description: "Uso prático de IA para estudo e documentação técnica.", cover_path: "assets/IA-domnio.png" }
@@ -20,15 +20,20 @@ const studentFunctionUrl = `${FLOWCORE_SUPABASE_URL}/functions/v1/clever-respond
 let state = {
   selectedStudentId: "",
   studentSearch: "",
+  studentFilter: "all",
   students: [],
   courses: defaultCourses,
-  access: []
+  access: [],
+  memberships: []
 };
 let crmLeads = [];
+let pendingStudentImportRows = [];
 
 const loginScreen = document.querySelector("#adminLogin");
 const adminShell = document.querySelector("#adminShell");
 const loginForm = document.querySelector("#adminLoginForm");
+const mfaForm = document.querySelector("#adminMfaForm");
+let mfaFactorId = "";
 const studentForm = document.querySelector("#studentForm");
 const studentSearch = document.querySelector("#studentSearch");
 const logoutButton = document.querySelector("#adminLogoutButton");
@@ -37,11 +42,28 @@ const editStudentForm = document.querySelector("#editStudentForm");
 const crmOpenButton = document.querySelector("#crmOpenButton");
 const crmSearch = document.querySelector("#crmSearch");
 const crmFileInput = document.querySelector("#crmFileInput");
+const exportStudentsButton = document.querySelector("#exportStudentsButton");
+const downloadStudentTemplateButton = document.querySelector("#downloadStudentTemplateButton");
+const importStudentDemandButton = document.querySelector("#importStudentDemandButton");
+const studentDemandFileInput = document.querySelector("#studentDemandFileInput");
+const bulkImportModal = document.querySelector("#bulkImportModal");
+const confirmBulkImportButton = document.querySelector("#confirmBulkImportButton");
+
+// Apaga a cópia de alunos que versões anteriores deixavam no navegador.
+localStorage.removeItem(adminStorageKey);
 
 boot();
 
 async function boot() {
+  document.querySelector("#openAdminNotifications")?.addEventListener("click", () => showAdminScreen("notifications"));
+  document.querySelector("#backToAdminStudents")?.addEventListener("click", () => showAdminScreen("students"));
+  const notificationForm = document.querySelector("#adminNotificationForm");
+  notificationForm?.addEventListener("submit", sendAdminNotification);
+  notificationForm?.addEventListener("change", updateAdminNotificationFields);
+  document.querySelector("#refreshAdminNotifications")?.addEventListener("click", loadAdminNotificationHistory);
   loginForm.addEventListener("submit", loginAdmin);
+  mfaForm.addEventListener("submit", confirmMfaCode);
+  document.querySelector("#adminMfaCancel").addEventListener("click", logoutAdmin);
   studentForm.addEventListener("submit", addStudent);
   if (crmOpenButton) crmOpenButton.addEventListener("click", focusCrmImport);
   if (crmSearch) {
@@ -50,6 +72,16 @@ async function boot() {
   if (crmFileInput) {
     crmFileInput.addEventListener("change", loadCrmFile);
   }
+  if (exportStudentsButton) exportStudentsButton.addEventListener("click", exportStudentsSpreadsheet);
+  if (downloadStudentTemplateButton) downloadStudentTemplateButton.addEventListener("click", downloadStudentImportTemplate);
+  if (importStudentDemandButton && studentDemandFileInput) {
+    importStudentDemandButton.addEventListener("click", () => studentDemandFileInput.click());
+    studentDemandFileInput.addEventListener("change", readStudentDemandFile);
+  }
+  if (confirmBulkImportButton) confirmBulkImportButton.addEventListener("click", confirmStudentDemandImport);
+  document.querySelectorAll("[data-close-bulk-import]").forEach(button => {
+    button.addEventListener("click", closeBulkImportModal);
+  });
   if (editStudentForm) editStudentForm.addEventListener("submit", saveEditedStudent);
   document.querySelectorAll("[data-close-edit-modal]").forEach(button => {
     button.addEventListener("click", closeEditStudentModal);
@@ -70,10 +102,19 @@ async function boot() {
       renderStudents();
     });
   }
+  document.querySelectorAll("[data-student-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      showAdminScreen("students");
+      state.studentFilter = button.dataset.studentFilter || "all";
+      renderStudents();
+    });
+  });
   const subscriptionStartInput = studentForm.querySelector('[name="subscription_start_date"]');
   if (subscriptionStartInput && !subscriptionStartInput.value) {
     subscriptionStartInput.value = new Date().toISOString().slice(0, 10);
   }
+  setupPlanDateDefaults(studentForm);
+  setupPlanDateDefaults(editStudentForm);
   logoutButton.addEventListener("click", logoutAdmin);
 
   if (!client) {
@@ -106,12 +147,17 @@ async function loginAdmin(event) {
 
 async function logoutAdmin() {
   await client.auth.signOut();
-  state = { selectedStudentId: "", students: [], courses: defaultCourses, access: [] };
+  state = { selectedStudentId: "", studentSearch: "", studentFilter: "all", students: [], courses: defaultCourses, access: [], memberships: [] };
   showLogin();
 }
 
 async function openAdmin() {
   try {
+    // O código do Authenticator vem antes de qualquer consulta ao banco.
+    if (!(await hasSecondFactor())) {
+      await showMfaStep();
+      return;
+    }
     await assertAdmin();
     loginScreen.classList.remove("is-visible");
     adminShell.style.display = "grid";
@@ -127,10 +173,81 @@ async function openAdmin() {
     await ensureDefaultCourses();
     await loadRemoteState();
     render();
+    await loadAdminNotificationHistory();
     setStatus("Conectado ao Supabase. Liberações feitas aqui gravam no banco.");
   } catch (error) {
     setStatus(error.message || "Erro ao carregar dados administrativos.", true);
   }
+}
+
+async function hasSecondFactor() {
+  const { data, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) throw new Error(error.message);
+  return data.currentLevel === "aal2";
+}
+
+async function showMfaStep() {
+  const { data: factors, error } = await client.auth.mfa.listFactors();
+  if (error) throw new Error(error.message);
+
+  let factor = factors.totp.find(item => item.status === "verified");
+  let setup = null;
+
+  if (!factor) {
+    // Apaga cadastros começados e não confirmados antes de gerar um QR novo.
+    for (const pending of factors.all.filter(item => item.factor_type === "totp" && item.status !== "verified")) {
+      const removed = await client.auth.mfa.unenroll({ factorId: pending.id });
+      if (removed.error) throw new Error(removed.error.message);
+    }
+    const enrolled = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: "Estação Admin" });
+    if (enrolled.error) throw new Error(enrolled.error.message);
+    factor = enrolled.data;
+    setup = enrolled.data.totp;
+  }
+
+  mfaFactorId = factor.id;
+  loginForm.reset();
+  loginForm.hidden = true;
+  mfaForm.hidden = false;
+  document.querySelector("#adminMfaSetup").hidden = !setup;
+  if (setup) {
+    document.querySelector("#adminMfaQr").src = setup.qr_code;
+    document.querySelector("#adminMfaSecret").textContent = setup.secret;
+  }
+  adminShell.style.display = "none";
+  loginScreen.classList.add("is-visible");
+  setLoginStatus("");
+  mfaForm.elements.code.focus();
+}
+
+function resetMfaStep() {
+  mfaFactorId = "";
+  mfaForm.reset();
+  mfaForm.hidden = true;
+  loginForm.hidden = false;
+  document.querySelector("#adminMfaQr").removeAttribute("src");
+  document.querySelector("#adminMfaSecret").textContent = "";
+}
+
+async function confirmMfaCode(event) {
+  event.preventDefault();
+  const code = mfaForm.elements.code.value.trim();
+  if (!/^[0-9]{6}$/.test(code)) {
+    setLoginStatus("Digite os 6 números do Authenticator.", true);
+    return;
+  }
+
+  setLoginStatus("Confirmando...");
+  const { error } = await client.auth.mfa.challengeAndVerify({ factorId: mfaFactorId, code });
+  if (error) {
+    mfaForm.elements.code.value = "";
+    setLoginStatus("Código não aceito. Confira o app Authenticator e tente de novo.", true);
+    return;
+  }
+
+  resetMfaStep();
+  setLoginStatus("Entrando...");
+  await openAdmin();
 }
 
 async function assertAdmin() {
@@ -161,10 +278,11 @@ async function ensureDefaultCourses() {
 }
 
 async function loadRemoteState() {
-  const [studentsResult, coursesResult, accessResult] = await Promise.all([
+  const [studentsResult, coursesResult, accessResult, membershipsResult] = await Promise.all([
     client.from("students").select("id,name,email,subscription_start_date,subscription_active").order("created_at", { ascending: false }),
     client.from("courses").select("id,title,description,cover_path,status").order("title", { ascending: true }),
-    client.from("course_access").select("student_id,course_id,valid_until,source")
+    client.from("course_access").select("student_id,course_id,valid_until,source"),
+    callStudentFunction({ action: "list_memberships" })
   ]);
 
   const firstError = studentsResult.error || coursesResult.error || accessResult.error;
@@ -184,12 +302,21 @@ async function loadRemoteState() {
     validUntil: item.valid_until,
     source: item.source
   }));
+  state.memberships = (membershipsResult.memberships || []).map(item => ({
+    id: item.id,
+    studentId: item.student_id,
+    planCode: item.plan_code,
+    status: item.status,
+    startsAt: item.starts_at,
+    validUntil: item.valid_until,
+    gateway: item.gateway,
+    createdAt: item.created_at
+  }));
 
   if (!state.selectedStudentId || !state.students.some(student => student.id === state.selectedStudentId)) {
     state.selectedStudentId = state.students[0]?.id || "";
   }
 
-  savePrototypeMirror();
 }
 
 async function addStudent(event) {
@@ -200,7 +327,8 @@ async function addStudent(event) {
   const email = String(data.email || "").trim().toLowerCase();
   const name = String(data.name || "").trim();
   const subscriptionStartDate = String(data.subscription_start_date || "");
-  const subscriptionActive = data.subscription_active === "on";
+  const planCode = String(data.plan_code || "");
+  const membershipValidUntil = String(data.membership_valid_until || "");
 
   setStatus("Criando aluno...");
   if (submitButton) submitButton.disabled = true;
@@ -210,16 +338,21 @@ async function addStudent(event) {
       name,
       email,
       subscription_start_date: subscriptionStartDate,
-      subscription_active: subscriptionActive
+      plan_code: planCode,
+      membership_valid_until: membershipValidUntil
     });
 
     state.selectedStudentId = result.student?.id || state.selectedStudentId;
     form.reset();
     const subscriptionStartInput = form.querySelector('[name="subscription_start_date"]');
     if (subscriptionStartInput) subscriptionStartInput.value = new Date().toISOString().slice(0, 10);
+    const validUntilInput = form.querySelector('[name="membership_valid_until"]');
+    if (validUntilInput) validUntilInput.value = "";
     await loadRemoteState();
     render();
-    setStatus("Aluno criado. Nenhum curso foi liberado automaticamente.");
+    setStatus(planCode
+      ? `Aluno criado com ${planName(planCode)} ativo.`
+      : "Aluno criado sem plano.");
   } catch (error) {
     if (error.name === "AbortError") {
       setStatus("A criacao demorou mais de 20 segundos. Confira os logs da Edge Function no Supabase e tente novamente.", true);
@@ -383,7 +516,8 @@ async function importCrmLead(leadId) {
       name: lead.name || lead.email,
       email,
       subscription_start_date: new Date().toISOString().slice(0, 10),
-      subscription_active: true,
+      plan_code: "",
+      membership_valid_until: "",
       crm_lead_id: lead.id,
       crm_interest: lead.interest || "",
       crm_status: lead.status || lead.stage || ""
@@ -410,6 +544,7 @@ function focusCrmImport() {
 }
 
 function render() {
+  renderAdminNotificationStudents();
   renderStudents();
   renderAccess();
 }
@@ -444,6 +579,8 @@ function renderStudents() {
   const list = document.querySelector("#studentList");
   const filteredStudents = getFilteredStudents();
 
+  renderStudentCounters();
+
   if (!state.students.length) {
     list.innerHTML = '<p class="muted">Nenhum aluno cadastrado.</p>';
     return;
@@ -457,9 +594,10 @@ function renderStudents() {
   list.innerHTML = filteredStudents.map(student => `
     <article class="student-row ${student.id === state.selectedStudentId ? "is-active" : ""}">
       <div>
-        <strong>${escapeHtml(student.name)}</strong><br>
-        <span>${escapeHtml(student.email)}</span><br>
-        <span>Assinatura: ${student.subscription_active ? "ativa" : "inativa"}${student.subscription_start_date ? ` desde ${formatDate(student.subscription_start_date)}` : ""}</span><br>
+        <strong>${escapeHtml(student.name)}</strong>
+        <span>${escapeHtml(student.email)}</span>
+        ${renderStudentMembership(student)}
+        ${renderStudentExpiryWarning(student)}
         <span>ID: ${escapeHtml(student.id)}</span>
       </div>
       <div class="student-actions">
@@ -488,54 +626,619 @@ function renderStudents() {
 
 function getFilteredStudents() {
   const term = normalizeSearch(state.studentSearch);
-  if (!term) return state.students;
-
   return state.students.filter(student => {
-    const haystack = normalizeSearch(`${student.name} ${student.email} ${student.id}`);
-    return haystack.includes(term);
+    const membership = getActiveMembership(student.id);
+    const haystack = normalizeSearch(`${student.name} ${student.email} ${student.id} ${planName(membership?.planCode)}`);
+    const matchesSearch = !term || haystack.includes(term);
+    const matchesFilter = state.studentFilter === "active"
+      ? Boolean(membership)
+      : state.studentFilter === "expiring-3-days"
+        ? isMembershipExpiringWithin(membership, 3)
+        : true;
+
+    return matchesSearch && matchesFilter;
   });
 }
 
-async function editStudent(studentId) {
-  const student = state.students.find(item => item.id === studentId);
-  if (!student) return;
+function renderStudentCounters() {
+  const activeStudents = state.students.filter(student => Boolean(getActiveMembership(student.id)));
+  const expiringStudents = state.students.filter(student => isMembershipExpiringWithin(getActiveMembership(student.id), 3));
+  const filterLabels = {
+    all: "todos os alunos",
+    active: "alunos com acesso ativo",
+    "expiring-3-days": "alunos com acesso vencendo em até 3 dias"
+  };
 
-  const name = window.prompt("Nome do aluno", student.name);
-  if (name === null) return;
+  setText("#totalStudentsCount", state.students.length);
+  setText("#activeStudentsCount", activeStudents.length);
+  setText("#expiringStudentsCount", expiringStudents.length);
+  setText("#studentFilterStatus", `Exibindo ${filterLabels[state.studentFilter] || filterLabels.all}.`);
 
-  const email = window.prompt("E-mail do aluno", student.email);
-  if (email === null) return;
+  document.querySelectorAll("[data-student-filter]").forEach(button => {
+    button.classList.toggle("is-active", button.dataset.studentFilter === state.studentFilter);
+  });
+}
 
-  const password = window.prompt("Nova senha temporÃ¡ria, deixe em branco para manter a atual", "");
+function setText(selector, value) {
+  const element = document.querySelector(selector);
+  if (element) element.textContent = String(value);
+}
+
+function isMembershipExpiringWithin(membership, days) {
+  if (!membership?.validUntil) return false;
+
+  const today = startOfLocalDay(new Date());
+  const validUntil = parseLocalDate(membership.validUntil);
+  if (!validUntil) return false;
+
+  const differenceInDays = Math.round((validUntil.getTime() - today.getTime()) / 86400000);
+  return differenceInDays >= 0 && differenceInDays <= days;
+}
+
+function parseLocalDate(value) {
+  const match = String(value || "").slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function startOfLocalDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function getActiveMembership(studentId) {
+  const manual = getManualMembership(studentId);
+  if (manual) return manual.validUntil && getDaysFromToday(manual.validUntil) >= 0 ? manual : null;
+  return state.memberships.find(item => item.studentId === studentId &&
+    ["active", "paid"].includes(item.status) && item.validUntil && getDaysFromToday(item.validUntil) >= 0) || null;
+}
+
+function getManualMembership(studentId) {
+  return state.memberships.find(item =>
+    item.studentId === studentId &&
+    item.gateway === "manual" &&
+    ["active", "paid"].includes(item.status)
+  ) || null;
+}
+
+function renderStudentMembership(student) {
+  const membership = getManualMembership(student.id) || getActiveMembership(student.id);
+  if (!membership) return "<span>Acesso: validade não definida pelo Admin</span>";
+  const days = getDaysFromToday(membership.validUntil);
+  const remaining = days === null ? "Validade não definida" : days < 0
+    ? `Acesso vencido há ${Math.abs(days)} dia(s)`
+    : `Dias restantes: ${days}${days === 0 ? " · vence hoje" : ""}`;
+
+  return `<span>Plano: ${escapeHtml(planName(membership.planCode))} até ${formatDate(membership.validUntil)} · ${escapeHtml(gatewayName(membership.gateway))}</span><span><strong>${remaining}</strong></span>`;
+}
+
+function renderStudentExpiryWarning(student) {
+  const membership = getActiveMembership(student.id);
+  if (!isMembershipExpiringWithin(membership, 3)) return "";
+
+  const today = startOfLocalDay(new Date());
+  const validUntil = parseLocalDate(membership.validUntil);
+  const days = Math.round((validUntil.getTime() - today.getTime()) / 86400000);
+  const message = days === 0 ? "Acesso vence hoje" : `Acesso vence em ${days} dia${days === 1 ? "" : "s"}`;
+  return `<span class="student-expiry-warning">${message}</span>`;
+}
+
+async function exportStudentsSpreadsheet() {
+  if (!state.students.length) {
+    setStatus("Nenhum aluno disponivel para exportacao.", true);
+    return;
+  }
+
+  if (!window.ExcelJS) {
+    setStatus("Nao foi possivel carregar o gerador da planilha. Recarregue a pagina e tente novamente.", true);
+    return;
+  }
+
+  const defaultButtonLabel = exportStudentsButton?.textContent || "Exportar planilha";
+  if (exportStudentsButton) {
+    exportStudentsButton.disabled = true;
+    exportStudentsButton.textContent = "Gerando planilha...";
+  }
 
   try {
-    setStatus("Atualizando aluno...");
-    const result = await callStudentFunction({
-      action: "update",
-      studentId,
-      name: String(name || "").trim(),
-      email: String(email || "").trim().toLowerCase(),
-      password: String(password || "")
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "FlowCore Academy";
+    workbook.created = new Date();
+    const worksheet = workbook.addWorksheet("Base de alunos", {
+      views: [{ state: "frozen", ySplit: 4 }]
     });
 
-    state.selectedStudentId = result.student?.id || studentId;
-    await loadRemoteState();
-    render();
-    setStatus("Aluno atualizado.");
+    worksheet.columns = [
+      { key: "name", width: 28 },
+      { key: "email", width: 34 },
+      { key: "plan", width: 19 },
+      { key: "source", width: 18 },
+      { key: "startsAt", width: 16 },
+      { key: "validUntil", width: 16 },
+      { key: "daysRemaining", width: 16 },
+      { key: "status", width: 25 },
+      { key: "courseCount", width: 18 },
+      { key: "studentId", width: 39 }
+    ];
+
+    worksheet.mergeCells("A1:J1");
+    worksheet.getCell("A1").value = "FlowCore Academy | Conferência da base de alunos";
+    worksheet.getCell("A1").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 16 };
+    worksheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF061020" } };
+    worksheet.getCell("A1").alignment = { vertical: "middle", horizontal: "left" };
+    worksheet.getRow(1).height = 30;
+
+    worksheet.mergeCells("A2:J2");
+    worksheet.getCell("A2").value = `Gerado em ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date())} | ${state.students.length} aluno(s)`;
+    worksheet.getCell("A2").font = { color: { argb: "FF64748B" }, italic: true };
+
+    const headerValues = [
+      "Nome", "E-mail", "Plano", "Origem do plano", "Inicio do plano",
+      "Vencimento", "Dias restantes", "Situacao do acesso", "Cursos liberados", "ID do aluno"
+    ];
+    worksheet.getRow(4).values = headerValues;
+    worksheet.getRow(4).height = 24;
+    worksheet.getRow(4).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F3F68" } };
+      cell.alignment = { vertical: "middle", horizontal: "left" };
+      cell.border = { bottom: { style: "thin", color: { argb: "FFCBD5E1" } } };
+    });
+
+    state.students.forEach(student => {
+      const membership = getMembershipForExport(student.id);
+      const daysRemaining = membership?.validUntil ? getDaysFromToday(membership.validUntil) : null;
+      const status = getMembershipExportStatus(membership, daysRemaining);
+      const courseCount = new Set(
+        state.access
+          .filter(access => access.studentId === student.id)
+          .map(access => access.courseId)
+      ).size;
+      const row = worksheet.addRow({
+        name: student.name || "",
+        email: student.email || "",
+        plan: membership ? planName(membership.planCode) : "Sem plano",
+        source: membership ? gatewayName(membership.gateway) : "-",
+        startsAt: toSpreadsheetDate(membership?.startsAt || student.subscription_start_date),
+        validUntil: toSpreadsheetDate(membership?.validUntil),
+        daysRemaining: daysRemaining === null ? null : daysRemaining,
+        status,
+        courseCount,
+        studentId: student.id
+      });
+
+      row.getCell(5).numFmt = "dd/mm/yyyy";
+      row.getCell(6).numFmt = "dd/mm/yyyy";
+      row.getCell(7).numFmt = "0";
+      row.getCell(9).numFmt = "0";
+      row.eachCell(cell => {
+        cell.alignment = { vertical: "middle", horizontal: "left" };
+        cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } };
+      });
+
+      const statusCell = row.getCell(8);
+      if (status === "Ativo") {
+        statusCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
+        statusCell.font = { bold: true, color: { argb: "FF166534" } };
+      } else if (status.startsWith("Vence")) {
+        statusCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFEDD5" } };
+        statusCell.font = { bold: true, color: { argb: "FFC2410C" } };
+      } else if (status.startsWith("Vencido") || status.includes("inativo")) {
+        statusCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+        statusCell.font = { bold: true, color: { argb: "FF991B1B" } };
+      }
+    });
+
+    worksheet.autoFilter = { from: "A4", to: `J${worksheet.rowCount}` };
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `base-alunos-flowcore-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`Planilha formatada exportada com ${state.students.length} aluno(s).`);
   } catch (error) {
-    setStatus(error.message || "NÃ£o foi possÃ­vel atualizar o aluno.", true);
+    setStatus(error.message || "Nao foi possivel gerar a planilha.", true);
+  } finally {
+    if (exportStudentsButton) {
+      exportStudentsButton.disabled = false;
+      exportStudentsButton.textContent = defaultButtonLabel;
+    }
   }
+}
+
+async function downloadStudentImportTemplate() {
+  if (!window.ExcelJS) {
+    setStatus("Nao foi possivel carregar o gerador da planilha. Recarregue a pagina e tente novamente.", true);
+    return;
+  }
+
+  try {
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "FlowCore Academy";
+    const worksheet = workbook.addWorksheet("Importar alunos", {
+      views: [{ state: "frozen", ySplit: 4 }]
+    });
+    const courseColumns = state.courses.map(course => ({
+      key: `course_${course.id}`,
+      width: Math.min(42, Math.max(20, String(course.title || course.id).length + 4))
+    }));
+    worksheet.columns = [
+      { key: "name", width: 30 },
+      { key: "email", width: 36 },
+      { key: "plan", width: 20 },
+      { key: "startsAt", width: 20 },
+      { key: "validUntil", width: 22 },
+      ...courseColumns
+    ];
+    const lastColumn = 5 + state.courses.length;
+    worksheet.mergeCells(1, 1, 1, lastColumn);
+    worksheet.getCell("A1").value = "FlowCore Academy | Importação de demanda";
+    worksheet.getCell("A1").font = { bold: true, color: { argb: "FFFFFFFF" }, size: 16 };
+    worksheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF061020" } };
+    worksheet.getCell("A1").alignment = { vertical: "middle" };
+    worksheet.getRow(1).height = 30;
+    worksheet.mergeCells(2, 1, 2, lastColumn);
+    worksheet.getCell("A2").value = "Preencha uma linha por aluno e marque SIM ou NÃO em cada curso. Plano: manual, mensal ou anual. Validade obrigatória definida pelo Admin. Datas: dd/mm/aaaa. Limite de 100 alunos.";
+    worksheet.getCell("A2").font = { color: { argb: "FF64748B" }, italic: true };
+
+    worksheet.getRow(3).values = ["", "", "", "", "", ...state.courses.map(course => course.id)];
+    worksheet.getRow(3).hidden = true;
+    worksheet.getRow(4).values = [
+      "Nome *", "E-mail *", "Plano *", "Inicio do plano *", "Vencimento *",
+      ...state.courses.map(course => `Liberar: ${course.title} *`)
+    ];
+    worksheet.getRow(4).height = 24;
+    worksheet.getRow(4).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F3F68" } };
+      cell.alignment = { vertical: "middle" };
+    });
+
+    for (let rowNumber = 5; rowNumber <= 104; rowNumber += 1) {
+      worksheet.getCell(`C${rowNumber}`).dataValidation = {
+        type: "list",
+        allowBlank: false,
+        formulae: ['"manual,mensal,anual"']
+      };
+      worksheet.getCell(`D${rowNumber}`).numFmt = "dd/mm/yyyy";
+      worksheet.getCell(`E${rowNumber}`).numFmt = "dd/mm/yyyy";
+      state.courses.forEach((course, courseIndex) => {
+        worksheet.getCell(rowNumber, 6 + courseIndex).dataValidation = {
+          type: "list",
+          allowBlank: false,
+          formulae: ['"sim,não"']
+        };
+      });
+    }
+
+    worksheet.autoFilter = {
+      from: { row: 4, column: 1 },
+      to: { row: 104, column: lastColumn }
+    };
+    const instructions = workbook.addWorksheet("Instruções");
+    instructions.columns = [{ width: 28 }, { width: 78 }];
+    instructions.addRows([
+      ["Campo", "Como preencher"],
+      ["Nome", "Nome completo do aluno."],
+      ["E-mail", "E-mail ainda não cadastrado na plataforma."],
+      ["Plano", "Use somente mensal ou anual."],
+      ["Início do plano", "Data obrigatória no formato dd/mm/aaaa."],
+      ["Vencimento", "Opcional. Se ficar vazio, a plataforma calcula conforme o plano."],
+      ["Cursos", "Em cada coluna de curso, escolha SIM para liberar ou NÃO para manter bloqueado. Todos os cursos precisam ser marcados."],
+      ["Importante", "Alunos já cadastrados não serão sobrescritos. Corrija todos os erros antes de confirmar a importação."]
+    ]);
+    instructions.getRow(1).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F3F68" } };
+    });
+    instructions.getColumn(2).alignment = { wrapText: true, vertical: "top" };
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    downloadWorkbookBuffer(buffer, "modelo-importacao-alunos-flowcore.xlsx");
+    setStatus("Modelo de importacao baixado.");
+  } catch (error) {
+    setStatus(error.message || "Nao foi possivel gerar o modelo de importacao.", true);
+  }
+}
+
+async function readStudentDemandFile(event) {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  if (!window.ExcelJS) {
+    setStatus("Nao foi possivel carregar o leitor da planilha. Recarregue a pagina e tente novamente.", true);
+    return;
+  }
+
+  try {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(await file.arrayBuffer());
+    const worksheet = workbook.getWorksheet("Importar alunos") || workbook.worksheets[0];
+    if (!worksheet) throw new Error("A planilha nao possui uma aba para importacao.");
+    const courseColumns = [];
+    for (let column = 6; column <= worksheet.columnCount; column += 1) {
+      const courseId = spreadsheetCellText(worksheet.getRow(3).getCell(column).value);
+      if (courseId) courseColumns.push({ column, courseId });
+    }
+    if (!courseColumns.length) {
+      throw new Error("Este modelo não possui as colunas de cursos. Baixe um novo modelo e preencha novamente.");
+    }
+
+    const rows = [];
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber < 5) return;
+      const values = [1, 2, 3, 4, 5].map(column => row.getCell(column).value);
+      const courseSelections = Object.fromEntries(courseColumns.map(({ column, courseId }) => [
+        courseId,
+        normalizeCourseSelection(spreadsheetCellText(row.getCell(column).value))
+      ]));
+      const allValues = [...values, ...Object.values(courseSelections)];
+      if (allValues.every(value => value === null || value === undefined || String(value).trim() === "")) return;
+      rows.push({
+        rowNumber,
+        name: spreadsheetCellText(values[0]),
+        email: spreadsheetCellText(values[1]).toLowerCase(),
+        planCode: spreadsheetCellText(values[2]).toLowerCase(),
+        startsAt: spreadsheetDateToIso(values[3]),
+        validUntil: spreadsheetDateToIso(values[4]),
+        courseSelections
+      });
+    });
+
+    const errors = validateStudentDemandRows(rows);
+    showBulkImportPreview(rows, errors);
+  } catch (error) {
+    setStatus(error.message || "Nao foi possivel ler a planilha de demanda.", true);
+  }
+}
+
+function validateStudentDemandRows(rows) {
+  const errors = [];
+  const emailsInFile = new Set();
+  const existingEmails = new Set(state.students.map(student => String(student.email || "").toLowerCase()));
+
+  if (!rows.length) errors.push("A planilha nao possui alunos preenchidos.");
+  if (rows.length > 100) errors.push("O arquivo possui mais de 100 alunos. Divida a demanda em dois arquivos.");
+
+  rows.forEach(row => {
+    const prefix = `Linha ${row.rowNumber}`;
+    if (!row.name) errors.push(`${prefix}: nome obrigatorio.`);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) errors.push(`${prefix}: e-mail invalido.`);
+    if (!['manual', 'mensal', 'anual'].includes(row.planCode)) errors.push(`${prefix}: plano deve ser manual, mensal ou anual.`);
+    if (!row.startsAt) errors.push(`${prefix}: data de inicio invalida ou ausente.`);
+    if (!row.validUntil) errors.push(`${prefix}: validade definida pelo Admin obrigatoria.`);
+    if (row.validUntil && row.startsAt && row.validUntil < row.startsAt) errors.push(`${prefix}: vencimento anterior ao inicio.`);
+    if (emailsInFile.has(row.email)) errors.push(`${prefix}: e-mail repetido dentro da planilha.`);
+    if (existingEmails.has(row.email)) errors.push(`${prefix}: e-mail ja cadastrado na plataforma.`);
+    state.courses.forEach(course => {
+      const selection = row.courseSelections?.[course.id];
+      if (!['sim', 'nao'].includes(selection)) {
+        errors.push(`${prefix}: marque SIM ou NÃO para o curso "${course.title}".`);
+      }
+    });
+    emailsInFile.add(row.email);
+  });
+
+  return errors;
+}
+
+function showBulkImportPreview(rows, errors) {
+  pendingStudentImportRows = errors.length ? [] : rows;
+  const summary = document.querySelector("#bulkImportSummary");
+  const preview = document.querySelector("#bulkImportPreview");
+  const status = document.querySelector("#bulkImportStatus");
+  if (!bulkImportModal || !summary || !preview || !status || !confirmBulkImportButton) return;
+
+  summary.textContent = errors.length
+    ? `Foram encontrados ${errors.length} erro(s). Nenhum aluno foi criado.`
+    : `${rows.length} aluno(s) validado(s). Revise antes de confirmar.`;
+  preview.innerHTML = errors.length
+    ? `<ul class="bulk-import-errors">${errors.slice(0, 30).map(error => `<li>${escapeHtml(error)}</li>`).join("")}</ul>`
+    : `<table><thead><tr><th>Linha</th><th>Nome</th><th>E-mail</th><th>Plano</th><th>Início</th><th>Vencimento</th><th>Cursos liberados</th></tr></thead><tbody>${rows.map(row => `
+        <tr><td>${row.rowNumber}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.email)}</td><td>${escapeHtml(planName(row.planCode))}</td><td>${escapeHtml(formatDate(row.startsAt))}</td><td>${escapeHtml(row.validUntil ? formatDate(row.validUntil) : "Não definido")}</td><td>${escapeHtml(getSelectedCourseNames(row).join(", ") || "Nenhum")}</td></tr>
+      `).join("")}</tbody></table>`;
+  status.textContent = errors.length ? "Corrija a planilha e importe novamente." : "A importacao ainda nao foi executada.";
+  status.className = `admin-modal-status is-visible${errors.length ? " is-error" : ""}`;
+  confirmBulkImportButton.disabled = Boolean(errors.length);
+  confirmBulkImportButton.textContent = "Criar alunos";
+  bulkImportModal.classList.add("is-visible");
+  bulkImportModal.setAttribute("aria-hidden", "false");
+}
+
+async function confirmStudentDemandImport() {
+  if (!pendingStudentImportRows.length || !confirmBulkImportButton) return;
+  const rows = [...pendingStudentImportRows];
+  const status = document.querySelector("#bulkImportStatus");
+  const failures = [];
+  let created = 0;
+  confirmBulkImportButton.disabled = true;
+
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
+    confirmBulkImportButton.textContent = `Criando ${index + 1}/${rows.length}...`;
+    if (status) status.textContent = `Processando ${row.name} (${row.email})...`;
+    try {
+      const result = await createStudentRecord({
+        name: row.name,
+        email: row.email,
+        subscription_start_date: row.startsAt,
+        plan_code: row.planCode,
+        membership_valid_until: row.validUntil
+      });
+      const studentId = result.student?.id;
+      if (!studentId) throw new Error("Aluno criado, mas o identificador não foi retornado para liberar os cursos.");
+      await syncImportedStudentCourseAccess(studentId, row);
+      created += 1;
+    } catch (error) {
+      failures.push(`Linha ${row.rowNumber} (${row.email}): ${error.message || "erro desconhecido"}`);
+    }
+  }
+
+  await loadRemoteState();
+  render();
+  pendingStudentImportRows = [];
+  confirmBulkImportButton.textContent = "Importacao concluida";
+  if (status) {
+    status.textContent = failures.length
+      ? `${created} aluno(s) criado(s); ${failures.length} falha(s): ${failures.join(" | ")}`
+      : `${created} aluno(s) criado(s) com sucesso.`;
+    status.className = `admin-modal-status is-visible${failures.length ? " is-error" : ""}`;
+  }
+  setStatus(failures.length
+    ? `Importacao parcial: ${created} criado(s) e ${failures.length} falha(s).`
+    : `Demanda importada: ${created} aluno(s) criado(s).`, Boolean(failures.length));
+}
+
+function normalizeCourseSelection(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function getSelectedCourseNames(row) {
+  return state.courses
+    .filter(course => row.courseSelections?.[course.id] === "sim")
+    .map(course => course.title);
+}
+
+async function syncImportedStudentCourseAccess(studentId, row) {
+  const { error: deleteError } = await client
+    .from("course_access")
+    .delete()
+    .eq("student_id", studentId);
+  if (deleteError) throw new Error(adminErrorMessage(deleteError));
+
+  const selectedCourseIds = Object.entries(row.courseSelections || {})
+    .filter(([, selection]) => selection === "sim")
+    .map(([courseId]) => courseId);
+  if (!selectedCourseIds.length) return;
+
+  const { error: accessError } = await client.from("course_access").upsert(
+    selectedCourseIds.map(courseId => ({
+      student_id: studentId,
+      course_id: courseId,
+      source: "manual"
+    })),
+    { onConflict: "student_id,course_id" }
+  );
+  if (accessError) throw new Error(adminErrorMessage(accessError));
+}
+
+function closeBulkImportModal() {
+  if (!bulkImportModal) return;
+  bulkImportModal.classList.remove("is-visible");
+  bulkImportModal.setAttribute("aria-hidden", "true");
+  pendingStudentImportRows = [];
+}
+
+function spreadsheetCellText(value) {
+  if (value && typeof value === "object" && "text" in value) return String(value.text || "").trim();
+  if (value && typeof value === "object" && "result" in value) return String(value.result || "").trim();
+  return String(value ?? "").trim();
+}
+
+function spreadsheetDateToIso(value) {
+  if (!value) return "";
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+  }
+  if (typeof value === "number") {
+    const date = new Date(Date.UTC(1899, 11, 30 + value));
+    return date.toISOString().slice(0, 10);
+  }
+  const text = spreadsheetCellText(value);
+  const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) return text;
+  const brMatch = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return brMatch ? `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}` : "";
+}
+
+function downloadWorkbookBuffer(buffer, filename) {
+  const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function getMembershipForExport(studentId) {
+  const adminMembership = getManualMembership(studentId);
+  if (adminMembership) return adminMembership;
+  const activeMembership = getActiveMembership(studentId);
+  if (activeMembership) return activeMembership;
+
+  return state.memberships
+    .filter(item => item.studentId === studentId)
+    .sort((first, second) => {
+      const firstDate = String(first.validUntil || first.createdAt || "");
+      const secondDate = String(second.validUntil || second.createdAt || "");
+      return secondDate.localeCompare(firstDate);
+    })[0] || null;
+}
+
+function getDaysFromToday(value) {
+  const date = parseLocalDate(value);
+  if (!date) return null;
+  return Math.round((date.getTime() - startOfLocalDay(new Date()).getTime()) / 86400000);
+}
+
+function getMembershipExportStatus(membership, daysRemaining) {
+  if (!membership) return "Sem plano";
+  if (!["active", "paid"].includes(membership.status)) return `Plano ${membership.status || "inativo"}`;
+  if (daysRemaining === null) return "Ativo sem vencimento definido";
+  if (daysRemaining < 0) return `Vencido ha ${Math.abs(daysRemaining)} dia(s)`;
+  if (daysRemaining === 0) return "Vence hoje";
+  if (daysRemaining <= 3) return `Vence em ${daysRemaining} dia(s)`;
+  return "Ativo";
+}
+
+function toSpreadsheetDate(value) {
+  return value ? parseLocalDate(String(value).slice(0, 10)) : null;
+}
+
+function planName(planCode) {
+  if (planCode === "anual") return "Plano Anual";
+  if (planCode === "mensal") return "Plano Mensal";
+  if (planCode === "manual") return "Manual";
+  return "Sem plano";
+}
+
+function gatewayName(gateway) {
+  if (gateway === "pagarme") return "Pagar.me";
+  if (gateway === "manual") return "Admin";
+  return gateway || "Origem não informada";
 }
 
 function editStudent(studentId) {
   const student = state.students.find(item => item.id === studentId);
   if (!student || !editStudentForm || !editStudentModal) return;
+  const manualMembership = getManualMembership(student.id);
+  const effectiveMembership = getActiveMembership(student.id);
 
   editStudentForm.elements.student_id.value = student.id;
   editStudentForm.elements.name.value = student.name || "";
   editStudentForm.elements.email.value = student.email || "";
-  editStudentForm.elements.subscription_start_date.value = student.subscription_start_date || new Date().toISOString().slice(0, 10);
-  editStudentForm.elements.subscription_active.checked = Boolean(student.subscription_active);
+  editStudentForm.elements.plan_code.value = manualMembership?.planCode || effectiveMembership?.planCode || "manual";
+  editStudentForm.elements.subscription_start_date.value =
+    String(manualMembership?.startsAt || student.subscription_start_date || new Date().toISOString()).slice(0, 10);
+  editStudentForm.elements.membership_valid_until.value = manualMembership?.validUntil || effectiveMembership?.validUntil || "";
+
+  const membershipStatus = document.querySelector("#effectiveMembershipStatus");
+  if (membershipStatus) {
+    membershipStatus.textContent = effectiveMembership
+      ? `Plano vigente: ${planName(effectiveMembership.planCode)} até ${formatDate(effectiveMembership.validUntil)} · origem ${gatewayName(effectiveMembership.gateway)}.`
+      : "Este aluno não possui plano vigente.";
+  }
 
   editStudentModal.classList.add("is-visible");
   editStudentModal.setAttribute("aria-hidden", "false");
@@ -547,6 +1250,15 @@ function closeEditStudentModal() {
   editStudentModal.classList.remove("is-visible");
   editStudentModal.setAttribute("aria-hidden", "true");
   if (editStudentForm) editStudentForm.reset();
+  setEditStudentStatus();
+}
+
+function setEditStudentStatus(message = "", isError = false) {
+  const status = document.querySelector("#editStudentStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("is-visible", Boolean(message));
+  status.classList.toggle("is-error", Boolean(message) && isError);
 }
 
 async function saveEditedStudent(event) {
@@ -554,10 +1266,15 @@ async function saveEditedStudent(event) {
   const form = event.currentTarget;
   const submitButton = form.querySelector('button[type="submit"]');
   const data = Object.fromEntries(new FormData(form).entries());
+  const defaultButtonLabel = submitButton?.dataset.defaultLabel || "Salvar alterações";
 
   try {
     setStatus("Atualizando aluno...");
-    if (submitButton) submitButton.disabled = true;
+    setEditStudentStatus("Salvando as alterações no Supabase...");
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Salvando...";
+    }
 
     const result = await callStudentFunction({
       action: "update",
@@ -565,18 +1282,24 @@ async function saveEditedStudent(event) {
       name: String(data.name || "").trim(),
       email: String(data.email || "").trim().toLowerCase(),
       subscription_start_date: String(data.subscription_start_date || ""),
-      subscription_active: data.subscription_active === "on"
+      plan_code: String(data.plan_code || ""),
+      membership_valid_until: String(data.membership_valid_until || "")
     });
 
     state.selectedStudentId = result.student?.id || String(data.student_id || "").trim();
     await loadRemoteState();
     render();
     closeEditStudentModal();
-    setStatus("Aluno atualizado.");
+    setStatus("Aluno e plano atualizados.");
   } catch (error) {
-    setStatus(error.message || "Nao foi possivel atualizar o aluno.", true);
+    const message = error.message || "Nao foi possivel atualizar o aluno.";
+    setStatus(message, true);
+    setEditStudentStatus(message, true);
   } finally {
-    if (submitButton) submitButton.disabled = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = defaultButtonLabel;
+    }
   }
 }
 
@@ -619,10 +1342,10 @@ function renderAccess() {
         <div>
           <strong>${escapeHtml(course.title)}</strong><br>
           <span>${escapeHtml(course.description)}</span><br>
-          <span>${granted ? `Liberado até ${formatDate(granted.validUntil)}` : "Sem acesso"}</span>
+          <span>${granted ? "Curso liberado" : "Sem acesso"}</span>
         </div>
         <button class="${granted ? "secondary-button" : "primary-button"}" type="button" data-toggle-course="${course.id}">
-          ${granted ? "Remover acesso" : "Liberar acesso"}
+          ${granted ? "Remover acesso" : "Liberar curso"}
         </button>
       </article>
     `;
@@ -645,15 +1368,10 @@ async function toggleAccess(studentId, courseId) {
     }
   } else {
     setStatus("Liberando acesso...");
-    const { error } = await client.from("course_access").upsert({
-      student_id: studentId,
-      course_id: courseId,
-      valid_until: nextYearDate(),
-      source: "manual"
-    }, { onConflict: "student_id,course_id" });
-
-    if (error) {
-      setStatus(adminErrorMessage(error), true);
+    try {
+      await callStudentFunction({ action: "extend_manual_access", studentId, courseId });
+    } catch (error) {
+      setStatus(error.message || "Não foi possível liberar o curso.", true);
       return;
     }
   }
@@ -663,16 +1381,9 @@ async function toggleAccess(studentId, courseId) {
   setStatus(existing ? "Acesso removido." : "Curso liberado para o aluno.");
 }
 
-function savePrototypeMirror() {
-  localStorage.setItem(adminStorageKey, JSON.stringify({
-    selectedStudentId: state.selectedStudentId,
-    students: state.students,
-    courses: state.courses,
-    access: state.access
-  }));
-}
-
 function showLogin(message = "", isError = false) {
+  resetMfaStep();
+  showAdminScreen("students", false);
   adminShell.style.display = "none";
   loginScreen.classList.add("is-visible");
   setLoginStatus(message, isError);
@@ -700,9 +1411,23 @@ function adminErrorMessage(error) {
   return error.message || "Erro ao acessar o Supabase.";
 }
 
-function nextYearDate() {
-  const date = new Date();
-  date.setFullYear(date.getFullYear() + 1);
+function setupPlanDateDefaults(form) {
+  if (!form) return;
+  const planInput = form.querySelector('[name="plan_code"]');
+  const startInput = form.querySelector('[name="subscription_start_date"]');
+  const validUntilInput = form.querySelector('[name="membership_valid_until"]');
+  if (!planInput || !startInput || !validUntilInput) return;
+
+  // A validade é escolhida pelo Admin; plano e início não a recalculam.
+  const updateRequired = () => { validUntilInput.required = Boolean(planInput.value); };
+  updateRequired();
+  planInput.addEventListener("change", updateRequired);
+}
+
+function addDaysToDate(value, days) {
+  const date = new Date(`${value}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setUTCDate(date.getUTCDate() + Number(days || 0));
   return date.toISOString().slice(0, 10);
 }
 
@@ -723,4 +1448,107 @@ function escapeHtml(value) {
   const div = document.createElement("div");
   div.textContent = String(value || "");
   return div.innerHTML;
+}
+
+
+// Notificações: chamadas autenticadas; a autorização é aplicada pelo RLS.
+let adminNotificationSending = false;
+function updateAdminNotificationFields() {
+  const form = document.querySelector("#adminNotificationForm");
+  if (!form) return;
+  const individual = form.elements.recipient.value === "student";
+  document.querySelector("#notificationStudentField").hidden = !individual;
+  form.elements.student_id.required = individual;
+  document.querySelector("#notificationPriorityHelp").hidden = form.elements.priority.value !== "prioritaria";
+}
+
+function renderAdminNotificationStudents() {
+  const form = document.querySelector("#adminNotificationForm");
+  if (!form) return;
+  const select = form.elements.student_id;
+  const selected = select.value;
+  select.innerHTML = '<option value="">Selecione o aluno</option>';
+  [...state.students].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"))
+    .forEach(student => select.add(new Option(`${student.name} (${student.email})`, student.id)));
+  select.value = selected;
+  updateAdminNotificationFields();
+}
+
+function validateAdminNotification(data) {
+  const title = String(data.title || "").trim();
+  if (!title) return "Escreva o título da notificação.";
+  if (title.length < 2 || title.length > 120) return "O título deve ter de 2 a 120 caracteres.";
+  if (!["all", "student"].includes(data.recipient)) return "Escolha um destinatário válido.";
+  if (data.recipient === "student" && !state.students.some(s => s.id === data.student_id)) return "Escolha o aluno que vai receber a notificação.";
+  if (!["normal", "prioritaria"].includes(data.priority)) return "Escolha um tipo válido.";
+  return "";
+}
+
+async function sendAdminNotification(event) {
+  event.preventDefault();
+  if (adminNotificationSending) return;
+  const form = event.currentTarget;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const status = document.querySelector("#adminNotificationStatus");
+  const validation = validateAdminNotification(data);
+  if (validation) { status.textContent = validation; return; }
+  adminNotificationSending = true;
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = "Enviando notificação...";
+  try {
+    const { error } = await client.from("notifications").insert({
+      student_id: data.recipient === "student" ? data.student_id : null,
+      title: String(data.title).trim(), body: String(data.body || ""), priority: data.priority
+    });
+    if (error) throw error;
+    form.reset();
+    updateAdminNotificationFields();
+    status.textContent = "Notificação enviada com sucesso.";
+    await loadAdminNotificationHistory();
+  } catch (error) {
+    status.textContent = `Não foi possível enviar: ${adminErrorMessage(error)}`;
+  } finally {
+    adminNotificationSending = false;
+    button.disabled = false;
+  }
+}
+
+async function loadAdminNotificationHistory() {
+  const history = document.querySelector("#adminNotificationHistory");
+  if (!history) return;
+  try {
+    const { data, error } = await client.from("notifications")
+      .select("id,student_id,title,priority,created_at")
+      .order("created_at", { ascending: false }).limit(20);
+    if (error) throw error;
+    history.innerHTML = data?.length ? `<ul>${data.map(item => {
+      const student = state.students.find(s => s.id === item.student_id);
+      const recipient = item.student_id ? student?.name || "Aluno não disponível" : "Todos";
+      const sentAt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.created_at));
+      return `<li><strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(recipient)} · ${escapeHtml(sentAt)}${item.priority === "prioritaria" ? " · Prioritária" : ""}</li>`;
+    }).join("")}</ul>` : "Nenhuma notificação enviada.";
+  } catch (error) {
+    history.textContent = `Não foi possível carregar as notificações: ${adminErrorMessage(error)}`;
+  }
+}
+
+function showAdminScreen(screen, focus = true) {
+  const notifications = screen === "notifications";
+  document.querySelector("#adminNotificationsScreen").hidden = !notifications;
+  document.querySelector("#adminStudentsScreen").hidden = notifications;
+  document.querySelector("#openAdminNotifications").hidden = notifications;
+  document.querySelector("#adminPageTitle").textContent = notifications ? "Notificações" : "Alunos e acessos";
+  document.querySelector("#adminPageDescription").textContent = notifications
+    ? "Envie mensagens aos alunos e acompanhe as últimas enviadas."
+    : "Cadastre o aluno, selecione o curso e libere o acesso sem tocar em SQL.";
+  for (const id of ["exportStudentsButton", "downloadStudentTemplateButton", "importStudentDemandButton", "crmOpenButton"]) {
+    const button = document.getElementById(id);
+    if (button) button.hidden = notifications;
+  }
+  if (notifications) {
+    renderAdminNotificationStudents();
+    loadAdminNotificationHistory();
+    if (focus) document.querySelector("#notificationHeading").focus();
+  } else if (focus) document.querySelector("#openAdminNotifications").focus();
 }

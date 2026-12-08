@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Supabase | FlowCore Academy</title>
+  <meta name="theme-color" content="#061020" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Admin TS" />
+  <link rel="manifest" href="admin.webmanifest" />
+  <link rel="apple-touch-icon" href="admin-icons/apple-touch-icon.png" />
+  <link rel="icon" href="admin-icons/icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
     body { background: #eef2f6; }
@@ -12,6 +20,15 @@
     .admin-sidebar img { width: 180px; margin-bottom: 32px; }
     .admin-sidebar h1 { margin: 0 0 8px; color: #fff; font-size: 24px; }
     .admin-sidebar p { margin: 0; color: rgba(255,255,255,0.68); font-size: 14px; }
+    .sidebar-stats { display: grid; gap: 10px; margin-top: 28px; }
+    .sidebar-stat { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; background: rgba(255,255,255,0.06); color: #fff; text-align: left; cursor: pointer; }
+    .sidebar-stat:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-stat.is-active { border-color: rgba(249,115,22,0.8); background: rgba(249,115,22,0.16); }
+    .sidebar-stat span { color: rgba(255,255,255,0.72); font-size: 13px; }
+    .sidebar-stat strong { color: #fff; font-size: 22px; line-height: 1; }
+    .sidebar-stat.is-warning strong { color: #fdba74; }
+    .student-filter-status { margin: 8px 0 0; color: var(--text-muted); font-size: 12px; }
+    .student-expiry-warning { color: #c2410c !important; font-weight: 700; }
     .admin-main { padding: 28px; overflow: auto; }
     .admin-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 20px; }
     .admin-header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -21,7 +38,9 @@
     .admin-panel { background: #fff; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; padding: 16px; box-shadow: 0 18px 46px rgba(31, 63, 104, 0.06); }
     .admin-panel h3 { margin: 0 0 12px; font-size: 18px; }
     .admin-form { display: grid; gap: 10px; }
-    .admin-form input, .crm-import-box input { width: 100%; min-height: 42px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; padding: 0 12px; font: inherit; }
+    .admin-form input, .admin-form select, .crm-import-box input { width: 100%; min-height: 42px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
+    .admin-field { display: grid; gap: 6px; color: var(--text-heading); font-size: 13px; font-weight: 700; }
+    .admin-help { margin: -2px 0 2px; color: var(--text-muted); font-size: 12px; line-height: 1.45; }
     .crm-import-box { display: grid; gap: 10px; margin-bottom: 18px; padding: 14px; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: linear-gradient(135deg, #f8fafc, #fff); }
     .crm-import-box.is-highlighted { border-color: rgba(229, 91, 19, 0.42); box-shadow: 0 0 0 4px rgba(229, 91, 19, 0.08); }
     .crm-import-box h3 { margin-bottom: 2px; }
@@ -37,11 +56,19 @@
     .crm-file-fallback span { color: var(--text-muted); font-size: 12px; }
     .admin-check { display: flex; align-items: center; gap: 8px; min-height: 38px; color: var(--text-muted); font-size: 14px; }
     .admin-check input { width: 16px; min-height: 16px; height: 16px; padding: 0; }
-    .student-list { display: grid; gap: 10px; margin-top: 12px; }
-    .student-row { display: grid; gap: 8px; padding: 12px; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #f8fafc; }
-    .student-row.is-active { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; }
-    .student-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .student-actions button { justify-self: start; min-height: 36px; padding: 0 12px; }
+    .student-directory { margin-top: 16px; }
+    .student-directory-header { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 14px; }
+    .student-directory-header h3 { margin-bottom: 4px; }
+    .student-directory-header .student-filter-status { margin: 0; }
+    .student-search { width: min(420px, 100%); min-height: 42px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
+    .student-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 12px; }
+    .student-row { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 15px; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #f8fafc; box-shadow: 0 4px 14px rgba(31, 63, 104, 0.04); }
+    .student-row.is-active { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; box-shadow: 0 0 0 3px rgba(229, 91, 19, 0.08); }
+    .student-row > div:first-child { min-width: 0; }
+    .student-row strong { display: block; margin-bottom: 5px; font-size: 15px; line-height: 1.35; }
+    .student-row span { display: block; overflow-wrap: anywhere; line-height: 1.45; }
+    .student-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 2px; }
+    .student-actions button { flex: 1 1 auto; min-height: 36px; padding: 0 12px; }
     .danger-button { border: 1px solid rgba(185, 28, 28, 0.28); color: #991b1b; background: #fff; }
     .danger-button:hover { background: #fef2f2; }
     .student-row strong, .access-card strong { color: var(--text-heading); }
@@ -60,8 +87,20 @@
     .admin-modal-header p { margin: 0; color: var(--text-muted); font-size: 13px; }
     .admin-modal-close { min-height: 36px; padding: 0 12px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; background: #fff; color: var(--text-heading); font-weight: 700; cursor: pointer; }
     .admin-modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .admin-modal-actions button:disabled { opacity: 0.62; cursor: wait; }
+    .admin-modal-status { display: none; margin: 0; padding: 10px 12px; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 13px; line-height: 1.45; }
+    .admin-modal-status.is-visible { display: block; }
+    .admin-modal-status.is-error { background: #fef2f2; color: #991b1b; }
+    .bulk-import-preview { max-height: 340px; overflow: auto; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; }
+    .bulk-import-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .bulk-import-preview th, .bulk-import-preview td { padding: 8px; border-bottom: 1px solid rgba(31, 63, 104, 0.08); text-align: left; white-space: nowrap; }
+    .bulk-import-preview th { position: sticky; top: 0; background: #f8fafc; color: var(--text-heading); }
+    .bulk-import-errors { margin: 0; padding-left: 20px; color: #991b1b; font-size: 13px; line-height: 1.5; }
     .admin-login { display: none; min-height: 100vh; place-items: center; padding: 24px; background: linear-gradient(90deg, rgba(3, 8, 18, 0.76), rgba(3, 8, 18, 0.3)), url("assets/background.png") center center / cover no-repeat fixed, #050810; }
     .admin-login.is-visible { display: grid; }
+    .admin-login [hidden] { display: none !important; }
+    .admin-login-card img.admin-mfa-qr { width: 200px; height: 200px; margin: 0 auto; background: #fff; }
+    #adminMfaSecret { overflow-wrap: anywhere; user-select: all; }
     .admin-login-card { width: min(420px, 100%); padding: 26px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 22px 70px rgba(0,0,0,0.28); }
     .admin-login-card img { width: 190px; margin-bottom: 20px; }
     .admin-login-card h1 { margin: 0 0 8px; font-size: 26px; }
@@ -69,7 +108,14 @@
     @media (max-width: 900px) {
       .admin-shell { grid-template-columns: 1fr; }
       .admin-grid { grid-template-columns: 1fr; }
+      .student-directory-header { align-items: stretch; flex-direction: column; gap: 10px; }
+      .student-search { width: 100%; }
+      .admin-main { padding: 16px; }
+      .admin-header { flex-direction: column; align-items: stretch; }
+      .admin-header-actions { display: grid; grid-template-columns: 1fr 1fr; }
     }
+    #notificationStudentField[hidden], #notificationPriorityHelp[hidden] { display: none !important; }
+    .admin-main [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -83,6 +129,19 @@
         <input name="password" type="password" placeholder="Senha" autocomplete="current-password" required />
         <button class="primary-button" type="submit">Entrar</button>
       </form>
+      <form id="adminMfaForm" class="admin-form" hidden>
+        <div id="adminMfaSetup" class="admin-form" hidden>
+          <p class="admin-help">Primeiro acesso: no seu app Authenticator, adicione uma conta e leia o QR code abaixo.</p>
+          <img id="adminMfaQr" class="admin-mfa-qr" alt="QR code para o Authenticator" />
+          <p class="admin-help">Sem câmera? Digite esta chave no app: <code id="adminMfaSecret"></code></p>
+        </div>
+        <label class="admin-field">
+          <span>Código de 6 dígitos do Authenticator</span>
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+        </label>
+        <button class="primary-button" type="submit">Confirmar código</button>
+        <button id="adminMfaCancel" class="secondary-button" type="button">Voltar</button>
+      </form>
       <div id="adminLoginStatus" class="admin-note" style="display:none;"></div>
     </div>
   </section>
@@ -92,16 +151,35 @@
       <img src="../logo-academy.png" alt="FlowCore Academy" />
       <h1>Estação Admin</h1>
       <p>Liberação manual de cursos para alunos da FlowCore Academy.</p>
+      <nav class="sidebar-stats" aria-label="Filtros de alunos">
+        <button class="sidebar-stat is-active" type="button" data-student-filter="all">
+          <span>Todos os alunos</span>
+          <strong id="totalStudentsCount">0</strong>
+        </button>
+        <button class="sidebar-stat" type="button" data-student-filter="active">
+          <span>Com acesso ativo</span>
+          <strong id="activeStudentsCount">0</strong>
+        </button>
+        <button class="sidebar-stat is-warning" type="button" data-student-filter="expiring-3-days">
+          <span>Vencem em até 3 dias</span>
+          <strong id="expiringStudentsCount">0</strong>
+        </button>
+      </nav>
     </aside>
 
     <main class="admin-main">
       <section class="admin-header">
         <div>
           <p class="eyebrow">Operação manual</p>
-          <h2>Alunos e acessos</h2>
-          <p>Cadastre o aluno, selecione o curso e libere o acesso sem tocar em SQL.</p>
+          <h2 id="adminPageTitle">Alunos e acessos</h2>
+          <p id="adminPageDescription">Cadastre o aluno, selecione o curso e libere o acesso sem tocar em SQL.</p>
         </div>
         <div class="admin-header-actions">
+          <button id="openAdminNotifications" class="primary-button" type="button">Enviar notificação</button>
+          <button id="exportStudentsButton" class="secondary-button" type="button">Exportar planilha</button>
+          <button id="downloadStudentTemplateButton" class="secondary-button" type="button">Baixar modelo</button>
+          <button id="importStudentDemandButton" class="secondary-button" type="button">Importar demanda</button>
+          <input id="studentDemandFileInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
           <button id="crmOpenButton" class="primary-button" type="button">Importar do CRM</button>
           <a class="secondary-button" href="index_.html">Ver área do aluno</a>
           <button id="adminLogoutButton" class="secondary-button" type="button">Sair</button>
@@ -110,7 +188,26 @@
 
       <div id="adminStatus" class="admin-status" style="display:none;"></div>
 
-      <section class="admin-grid">
+
+      <section id="adminNotificationsScreen" class="admin-panel" aria-labelledby="notificationHeading" hidden>
+        <button id="backToAdminStudents" class="secondary-button" type="button" style="margin-bottom:16px">← Voltar aos alunos</button>
+        <h3 id="notificationHeading" tabindex="-1">Enviar notificação</h3>
+        <form id="adminNotificationForm" class="admin-form" novalidate>
+          <label class="admin-field"><span>Destinatário</span><select name="recipient"><option value="all">Todos os alunos</option><option value="student">Um aluno</option></select></label>
+          <label class="admin-field" id="notificationStudentField" hidden><span>Aluno</span><select name="student_id"><option value="">Selecione o aluno</option></select></label>
+          <label class="admin-field"><span>Tipo</span><select name="priority"><option value="normal">Normal</option><option value="prioritaria">Prioritária</option></select></label>
+          <p id="notificationPriorityHelp" class="admin-help" hidden>A prioritária aparece no painel do aluno até ser fechada. Depois de fechar, permanece apenas no menu Notificações.</p>
+          <label class="admin-field"><span>Título</span><input name="title" minlength="2" maxlength="120" required /></label>
+          <label class="admin-field"><span>Mensagem (opcional)</span><textarea name="body" rows="5" style="width:100%;font:inherit;padding:12px"></textarea></label>
+          <button class="primary-button" type="submit">Enviar notificação</button>
+        </form>
+        <p id="adminNotificationStatus" role="status" aria-live="polite"></p>
+        <h3>Últimas enviadas</h3>
+        <button id="refreshAdminNotifications" class="secondary-button" type="button">Atualizar lista</button>
+        <div id="adminNotificationHistory" aria-live="polite"></div>
+      </section>
+
+      <section id="adminStudentsScreen" class="admin-grid">
         <div class="admin-panel">
           <div id="crmImportBox" class="crm-import-box">
             <h3>Criar aluno a partir do CRM</h3>
@@ -129,27 +226,47 @@
           <form id="studentForm" class="admin-form">
             <input name="name" placeholder="Nome do aluno" required />
             <input name="email" type="email" placeholder="E-mail" required />
-            <input name="subscription_start_date" type="date" required />
-            <label class="admin-check">
-              <input name="subscription_active" type="checkbox" checked />
-              <span>Assinatura ativa</span>
+            <label class="admin-field">
+              <span>Plano do aluno</span>
+              <select name="plan_code">
+                <option value="manual">Manual</option>
+                <option value="mensal">Plano Mensal</option>
+                <option value="anual">Plano Anual</option>
+              </select>
             </label>
+            <label class="admin-field">
+              <span>Início do plano</span>
+              <input name="subscription_start_date" type="date" required />
+            </label>
+            <label class="admin-field">
+              <span>Validade do acesso à plataforma</span>
+              <input name="membership_valid_until" type="date" required />
+            </label>
+            <p class="admin-help">Escolha no calendário a validade do acesso. O plano não preenche nem altera essa data. A IA tem acesso completo durante a validade da plataforma.</p>
             <button class="primary-button" type="submit">Criar aluno</button>
           </form>
 
           <div class="admin-note">
-            Criar aluno gera o login no Supabase, mas não libera nenhum curso automaticamente. A liberação continua pelos botões de acesso.
+            O plano definido pelo Admin libera a IA e os cursos incluídos. Compras pelo Pagar.me continuam sendo ativadas automaticamente.
           </div>
 
-          <h3 style="margin-top:18px;">Alunos</h3>
-          <input id="studentSearch" type="search" placeholder="Buscar por nome, e-mail ou ID" autocomplete="off" />
-          <div id="studentList" class="student-list"></div>
         </div>
 
         <div class="admin-panel">
           <h3 id="accessTitle">Acessos do aluno</h3>
           <div id="accessGrid" class="access-grid"></div>
         </div>
+      </section>
+
+      <section class="admin-panel student-directory" aria-labelledby="studentDirectoryTitle">
+        <div class="student-directory-header">
+          <div>
+            <h3 id="studentDirectoryTitle">Alunos</h3>
+            <p id="studentFilterStatus" class="student-filter-status">Exibindo todos os alunos.</p>
+          </div>
+          <input id="studentSearch" class="student-search" type="search" placeholder="Buscar por nome, e-mail ou ID" autocomplete="off" />
+        </div>
+        <div id="studentList" class="student-list"></div>
       </section>
     </main>
   </div>
@@ -167,21 +284,59 @@
         <input name="student_id" type="hidden" />
         <input name="name" placeholder="Nome do aluno" required />
         <input name="email" type="email" placeholder="E-mail" required />
-        <input name="subscription_start_date" type="date" required />
-        <label class="admin-check">
-          <input name="subscription_active" type="checkbox" />
-          <span>Assinatura ativa</span>
+        <p id="effectiveMembershipStatus" class="admin-help"></p>
+        <label class="admin-field">
+          <span>Plano liberado manualmente</span>
+          <select name="plan_code">
+            <option value="manual">Manual</option>
+            <option value="mensal">Plano Mensal</option>
+            <option value="anual">Plano Anual</option>
+          </select>
         </label>
+        <label class="admin-field">
+          <span>Início do plano</span>
+          <input name="subscription_start_date" type="date" required />
+        </label>
+        <label class="admin-field">
+          <span>Validade do acesso à plataforma</span>
+          <input name="membership_valid_until" type="date" required />
+        </label>
+        <p class="admin-help">Edite a validade no calendário para atualizar os dias restantes e o vencimento do acesso à plataforma. Liberar ou remover cursos não altera esse prazo.</p>
+        <p id="editStudentStatus" class="admin-modal-status" role="status" aria-live="polite"></p>
         <div class="admin-modal-actions">
           <button class="secondary-button" type="button" data-close-edit-modal>Cancelar</button>
-          <button class="primary-button" type="submit">Salvar alterações</button>
+          <button class="primary-button" type="submit" data-default-label="Salvar alterações">Salvar alterações</button>
         </div>
       </form>
     </section>
   </div>
 
+  <div id="bulkImportModal" class="admin-modal-backdrop" aria-hidden="true">
+    <section class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="bulkImportTitle">
+      <div class="admin-modal-header">
+        <div>
+          <h3 id="bulkImportTitle">Importar demanda de alunos</h3>
+          <p id="bulkImportSummary">Selecione uma planilha preenchida para revisar.</p>
+        </div>
+        <button class="admin-modal-close" type="button" data-close-bulk-import>Fechar</button>
+      </div>
+      <div id="bulkImportPreview" class="bulk-import-preview"></div>
+      <div id="bulkImportStatus" class="admin-modal-status" role="status" aria-live="polite"></div>
+      <div class="admin-modal-actions">
+        <button class="secondary-button" type="button" data-close-bulk-import>Cancelar</button>
+        <button id="confirmBulkImportButton" class="primary-button" type="button">Criar alunos</button>
+      </div>
+    </section>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="supabase-config.js"></script>
   <script src="admin-supabase.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("admin-sw.js", { scope: "./admin-supabase.html" }).catch(() => {});
+    }
+  </script>
 </body>
 </html>
