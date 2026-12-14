@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Provadores Compactos: Simulação de Calibração Offshore</title></head>
+  <body>
+    <outline text="Provadores Compactos: Simulação de Calibração Offshore">
+      <outline text="Informações do curso">
+        <outline text="Formato">
+          <outline text="Online ao vivo"/>
+          <outline text="Via Zoom"/>
+        </outline>
+        <outline text="Datas">
+          <outline text="14 a 17 de dezembro"/>
+          <outline text="Segunda a quinta"/>
+        </outline>
+        <outline text="Horário">
+          <outline text="19h às 22h (BRT)"/>
+          <outline text="Quatro noites"/>
+        </outline>
+        <outline text="Carga horária">
+          <outline text="12 horas"/>
+          <outline text="4 encontros de 3 horas"/>
+        </outline>
+        <outline text="Diferencial">
+          <outline text="Treinamento único do mundo com simulador de calibração real"/>
+        </outline>
+      </outline>
+      <outline text="Parte I · Fundamentos da medição">
+        <outline text="01 Introdução e conceitos gerais">
+          <outline text="Rastreabilidade e padrões de medição"/>
+          <outline text="Medição fiscal, apropriação e operacional"/>
+          <outline text="Incerteza, erro, deriva e histerese"/>
+          <outline text="Calibração versus ajuste"/>
+          <outline text="Variabilidade física dos hidrocarbonetos"/>
+          <outline text="Arquitetura de confiabilidade"/>
+        </outline>
+      </outline>
+      <outline text="Parte II · Tecnologias de medição">
+        <outline text="02 Medidores Coriolis">
+          <outline text="Efeito Coriolis e vazão mássica direta"/>
+          <outline text="Variantes construtivas (U, retas, duplas)"/>
+          <outline text="Padrão-ouro em custody transfer"/>
+          <outline text="Limites reais e mitos comuns"/>
+        </outline>
+        <outline text="03 Medidores ultrassônicos">
+          <outline text="Princípio do tempo de trânsito"/>
+          <outline text="Aplicações em líquidos e em gases"/>
+          <outline text="Clamp-on versus inline"/>
+          <outline text="Instalação e diagnóstico (SNR, SOS)"/>
+        </outline>
+        <outline text="04 Medidores tipo turbina">
+          <outline text="Princípio velocimétrico e fator K"/>
+          <outline text="Tipos construtivos e pickoff"/>
+          <outline text="Trechos retos, strainers e condicionadores"/>
+          <outline text="Modos de falha e diagnóstico de campo"/>
+        </outline>
+      </outline>
+      <outline text="Parte III · Provadores compactos">
+        <outline text="05 Gerações e mecanismos">
+          <outline text="As quatro gerações de provadores"/>
+          <outline text="Anatomia do volume deslocado"/>
+          <outline text="Válvula poppet em standby e ativo"/>
+          <outline text="Pulso sintético, run-up time e water hammer"/>
+          <outline text="Estabilidade térmica (liga Invar)"/>
+        </outline>
+        <outline text="06 Fundamentos matemáticos">
+          <outline text="Equações essenciais (Q, f, K, MF, erro %)"/>
+          <outline text="Repetibilidade e fatores CTL/CPL"/>
+          <outline text="Evolução da interpolação de pulsos"/>
+          <outline text="Dupla cronometria (Tempo A e Tempo B)"/>
+          <outline text="Extração do fator K por interpolação"/>
+        </outline>
+        <outline text="07 Calibração e certificação">
+          <outline text="Waterdraw, master meter e gravimétrico"/>
+          <outline text="Anatomia de uma corrida de calibração"/>
+          <outline text="Critério de repetibilidade de 0,020%"/>
+          <outline text="Topologias via medidor mestre"/>
+          <outline text="Método standard em blocos (MMF/ICPV)"/>
+        </outline>
+      </outline>
+      <outline text="Simulador de calibração offshore">
+        <outline text="IHM de sistema de medição fiscal"/>
+        <outline text="Três tramos e Compact Prover"/>
+        <outline text="Alinhamento"/>
+        <outline text="Execução de provas"/>
+        <outline text="Alarmes"/>
+        <outline text="Master run"/>
+        <outline text="Relatório"/>
+        <outline text="Certificação"/>
+      </outline>
+      <outline text="Incluso no curso">
+        <outline text="12h de aulas ao vivo, em quatro encontros de 3h"/>
+        <outline text="Plataforma exclusiva The Standard"/>
+        <outline text="Prática no simulador de calibração offshore"/>
+        <outline text="Material didático e exercícios de cálculo"/>
+        <outline text="Certificado de conclusão"/>
+        <outline text="80% de cashback para alunos do curso de Medidores de Vazão"/>
+      </outline>
+      <outline text="Contato">
+        <outline text="education@flowcoreacademy.com"/>
+        <outline text="(21) 99911-8360"/>
+      </outline>
+    </outline>
+  </body>
+</opml>
