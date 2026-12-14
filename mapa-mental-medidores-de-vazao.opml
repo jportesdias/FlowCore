@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Medidores de Vazão: Operação e Manutenção</title></head>
+  <body>
+    <outline text="Medidores de Vazão: Operação e Manutenção">
+      <outline text="Informações do curso">
+        <outline text="Formato">
+          <outline text="Online ao vivo"/>
+          <outline text="Via Zoom"/>
+        </outline>
+        <outline text="Carga horária">
+          <outline text="12 horas"/>
+          <outline text="4 encontros de 3 horas"/>
+        </outline>
+        <outline text="Público-alvo">
+          <outline text="Técnicos de instrumentação"/>
+          <outline text="Engenheiros de medição"/>
+          <outline text="Operadores avançados de produção"/>
+          <outline text="Profissionais de manutenção"/>
+        </outline>
+        <outline text="Pré-requisitos">
+          <outline text="Conhecimentos básicos de instrumentação industrial"/>
+          <outline text="Experiência de campo recomendada"/>
+        </outline>
+        <outline text="Instrutor">
+          <outline text="Julio Cesar Francisco Dias"/>
+          <outline text="Mais de 20 anos em medição fiscal, comissionamento, instrumentação e operação offshore"/>
+        </outline>
+      </outline>
+      <outline text="Objetivos">
+        <outline text="Explicar os fundamentos físicos das principais tecnologias"/>
+        <outline text="Selecionar a tecnologia conforme aplicação, fluido, faixa e requisitos fiscais"/>
+        <outline text="Aplicar critérios normativos e boas práticas de instalação"/>
+        <outline text="Reconhecer falhas, anomalias e sinais críticos em operação"/>
+        <outline text="Planejar partidas com checklists e cuidados específicos"/>
+      </outline>
+      <outline text="01 Fundamentos da medição de vazão">
+        <outline text="Conceitos gerais de medição"/>
+        <outline text="Definição de medição em engenharia"/>
+        <outline text="Natureza do fluido"/>
+        <outline text="Desafios da medição de petróleo bruto (crude oil)"/>
+      </outline>
+      <outline text="02 Manutenção dos medidores">
+        <outline text="Disponibilidade de equipamentos"/>
+        <outline text="Relação entre custo, confiabilidade e qualidade da medição"/>
+        <outline text="Impacto no desempenho da medição"/>
+      </outline>
+      <outline text="03 Medidores tipo turbina">
+        <outline text="Histórico e evolução da tecnologia"/>
+        <outline text="Tipos de turbinas e principais componentes"/>
+        <outline text="Características dos fluidos e impacto no desempenho"/>
+        <outline text="Pickoff, pré-amplificador e fidelidade dos pulsos"/>
+        <outline text="Instalação, cabeamento e requisitos de montagem"/>
+        <outline text="Efeitos da vibração mecânica"/>
+        <outline text="Escolha entre turbina e deslocamento positivo"/>
+        <outline text="Aplicações de CFD e FEA"/>
+      </outline>
+      <outline text="04 Medidores de deslocamento positivo">
+        <outline text="Critérios de seleção e comparação de desempenho"/>
+        <outline text="Base normativa"/>
+        <outline text="Princípio aplicado ao medidor birrotor"/>
+        <outline text="Características do processo de medição"/>
+        <outline text="Modelo matemático conceitual"/>
+      </outline>
+      <outline text="05 Medidores Coriolis">
+        <outline text="Montagem: configurações corretas e incorretas"/>
+        <outline text="Tubo reto e tubo em U"/>
+        <outline text="Base normativa e tipos de medidores"/>
+        <outline text="Requisitos de instalação"/>
+        <outline text="Influência da densidade na medição"/>
+      </outline>
+      <outline text="06 Medidores ultrassônicos">
+        <outline text="Fundamentos da medição ultrassônica"/>
+        <outline text="Corda acústica (chord)"/>
+        <outline text="Perfil de velocidade"/>
+        <outline text="Comparativo técnico entre fabricantes"/>
+      </outline>
+      <outline text="07 Medidores magnéticos">
+        <outline text="Princípio de funcionamento"/>
+        <outline text="Componentes principais"/>
+        <outline text="Requisitos de instalação"/>
+        <outline text="Testes e diagnóstico"/>
+        <outline text="Tipos de medidores"/>
+        <outline text="Manutenção preventiva"/>
+      </outline>
+      <outline text="08 Medição ultrassônica em flare">
+        <outline text="Contexto e criticidade da aplicação"/>
+        <outline text="Classificação segundo a ANP"/>
+        <outline text="Principais desafios da medição"/>
+        <outline text="Montagem e cuidados de instalação"/>
+        <outline text="Calibração a seco (First Dry)"/>
+        <outline text="Interpretação dos resultados da calibração a seco"/>
+        <outline text="Leitura e entendimento dos sinais"/>
+        <outline text="Comparativo entre fabricantes"/>
+        <outline text="Ações em situações extremas"/>
+      </outline>
+      <outline text="09 Preparação para partidas de plantas">
+        <outline text="Checklist de preparação"/>
+        <outline text="Prevenção de danos durante a partida"/>
+        <outline text="Responsabilidades e desafios do técnico de medição"/>
+      </outline>
+      <outline text="10 Casos reais de falhas e troubleshooting">
+        <outline text="Análise dos sintomas"/>
+        <outline text="Investigação das causas"/>
+        <outline text="Ações corretivas"/>
+      </outline>
+      <outline text="Base do conhecimento">
+        <outline text="Normativo-técnico">
+          <outline text="Portaria Conjunta ANP/INMETRO nº 1"/>
+          <outline text="ISO 5167"/>
+          <outline text="API MPMS"/>
+        </outline>
+        <outline text="Documentação de fabricantes">
+          <outline text="ABB"/>
+          <outline text="KROHNE"/>
+          <outline text="Emerson / Micro Motion"/>
+          <outline text="Endress+Hauser"/>
+          <outline text="Fluenta"/>
+        </outline>
+        <outline text="Prática de campo"/>
+        <outline text="Orientação operacional"/>
+      </outline>
+      <outline text="Incluso no curso">
+        <outline text="12h de aulas ao vivo"/>
+        <outline text="Plataforma exclusiva The Standard"/>
+        <outline text="Gravações e grupo de dúvidas por 45 dias"/>
+        <outline text="Assistente de IA na plataforma"/>
+        <outline text="Material didático"/>
+        <outline text="Certificado de conclusão"/>
+      </outline>
+    </outline>
+  </body>
+</opml>
