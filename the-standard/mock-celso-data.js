@@ -1,10 +1,10 @@
-// Perfil real de teste: Celso Graciano de Almeida Junior.
+// Perfil fictício de demonstração.
 // Mantem o mesmo contrato de dados usado por app.js.
 const MOCK = {
   aluno: {
-    id: "stu_celso_graciano",
-    nome: "Celso Graciano de Almeida Junior",
-    email: "celsoalmeidajunior@gmail.com"
+    id: "stu_aluno_exemplo",
+    nome: "Aluno Exemplo",
+    email: "aluno.exemplo@example.com"
   },
   biblioteca: {
     capa: "../biblioteca.png",
@@ -53,9 +53,9 @@ const MOCK = {
         descricao: "Medidores de Vazão com Ênfase em Manutenção e Operação",
         valor: 550,
         status: "Pago",
-        pago_em: "2026-06-04",
-        validade_inicio: "2026-06-04",
-        validade_ate: "2027-06-04",
+        pago_em: "2026-01-05",
+        validade_inicio: "2026-01-05",
+        validade_ate: "2027-01-05",
         validacao: "manual",
         comprovante_url: "#"
       }
@@ -231,7 +231,7 @@ const MOCK = {
       titulo: "Medidores de Vazão com Ênfase em Manutenção e Operação",
       capa: "assets/capa-medidores.png",
       descricao: "Princípios, operação, manutenção e interpretação de medidores de vazão em produção.",
-      liberado_em: "2026-06-04",
+      liberado_em: "2026-01-05",
       progresso: 100,
       materiais: [
         { id: "m8", tipo: "documento", formato: "pdf", titulo: "Apostila completa, 5 módulos", url: "#" },

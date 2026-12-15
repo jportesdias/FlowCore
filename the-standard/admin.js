@@ -5,7 +5,7 @@ const defaultCourses = [
   {
     id: "medidores-vazao",
     title: "Medidores de Vazão com Ênfase em Manutenção e Operação",
-    description: "Curso comprado pelo Celso no protótipo real."
+    description: "Curso liberado no perfil de demonstração."
   },
   {
     id: "provadores-compactos",
@@ -25,20 +25,20 @@ const defaultCourses = [
 ];
 
 const defaultState = {
-  selectedStudentId: "stu_celso_graciano",
+  selectedStudentId: "stu_aluno_exemplo",
   students: [
     {
-      id: "stu_celso_graciano",
-      name: "Celso Graciano de Almeida Junior",
-      email: "celsoalmeidajunior@gmail.com"
+      id: "stu_aluno_exemplo",
+      name: "Aluno Exemplo",
+      email: "aluno.exemplo@example.com"
     }
   ],
   courses: defaultCourses,
   access: [
     {
-      studentId: "stu_celso_graciano",
+      studentId: "stu_aluno_exemplo",
       courseId: "medidores-vazao",
-      validUntil: "2027-06-04",
+      validUntil: "2027-01-05",
       source: "manual"
     }
   ]
