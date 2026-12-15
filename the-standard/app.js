@@ -932,7 +932,7 @@ function renderDashboard() {
       ${renderPriorityBanner()}
       <section class="cockpit-head-row">
         <div>
-          <p class="eyebrow">Portal FlowCore Academy</p>
+          <p class="eyebrow">The Standard</p>
           <h1>${getSaudacao()}, ${escapeHtml(state.aluno.nome)}</h1>
         </div>
         <div class="cockpit-head-side">
