@@ -148,8 +148,8 @@ const MOCK = {
       liberado_em: "2026-06-18",
       progresso: 42,
       materiais: [
-        { id: "provadores-aula-1", tipo: "video", titulo: "Aula 1", descricao: "Fundamentos de provadores compactos, operacao e aplicacoes na rotina de calibracao.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=bc71d81e-d946-4e5d-a04c-78bfd3a76707", duracao: "Video liberado" },
-        { id: "provadores-aula-2", tipo: "video", titulo: "Aula 2", descricao: "Procedimentos operacionais, corridas de prova e interpretacao dos resultados.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=4958dc8a-5948-457a-bbad-41ea1be8f2da", duracao: "Video liberado" },
+        { id: "provadores-aula-1", tipo: "video", titulo: "Aula 1", descricao: "Fundamentos de provadores compactos, operacao e aplicacoes na rotina de calibracao.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=dbfbfca0-1862-461e-a34d-c473f6788be2", duracao: "Video liberado" },
+        { id: "provadores-aula-2", tipo: "video", titulo: "Aula 2", descricao: "Procedimentos operacionais, corridas de prova e interpretacao dos resultados.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=beb46b43-ea55-42af-b1c0-63a27a49d88b", duracao: "Video liberado" },
         { id: "provadores-aula-3", tipo: "video", titulo: "Aula 3", descricao: "Fechamento do treinamento com revisao aplicada e consolidacao dos pontos operacionais.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=bcdcaeab-87b9-453f-9af0-1944bc247de1", duracao: "Video liberado" },
         { id: "provadores-aula-4", tipo: "video", titulo: "Aula 4 - Simulador e Certificação", descricao: "Aplicação prática no simulador e orientações para a etapa de certificação do curso.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=d35c5c0e-6e66-42d0-a2f5-34cd9ac55d9a", duracao: "Vídeo liberado" },
         { id: "provadores-exercicios-calculo", tipo: "documento", formato: "pdf", titulo: "Exercícios de Cálculo", url: "https://drive.google.com/file/d/11t6bbrvsbaCLO1oElwBClw8sXBLXX8BX/view?usp=drive_link" },
