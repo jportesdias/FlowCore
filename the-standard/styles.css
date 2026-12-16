@@ -5255,3 +5255,54 @@ dd {
   text-align: left;
   margin: 8px 0 0;
 }
+
+/* Aplicações privadas dentro do curso (#app/<id>) */
+.course-app {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.course-app-bar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.course-app-bar h1 {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.course-app-stage {
+  min-height: 240px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0e1116;
+}
+
+.course-app-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 150px);
+  min-height: 560px;
+  border: 0;
+}
+
+.course-app-status {
+  padding: 28px;
+  color: #c9d6e4;
+}
+
+.course-app-status.is-error {
+  color: #ffb0b0;
+}
+
+@media (max-width: 900px) {
+  .course-app-frame {
+    height: calc(100vh - 120px);
+    min-height: 480px;
+  }
+}

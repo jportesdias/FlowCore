@@ -158,7 +158,7 @@ const MOCK = {
         { id: "m3", tipo: "documento", formato: "xlsx", titulo: "Planilha de cálculo, fator do medidor", url: "#" },
         { id: "m4", tipo: "video", titulo: "Módulo 1, Fundamentos do provador", url: "#", duracao: "18:42" },
         { id: "m5", tipo: "video", titulo: "Módulo 2, Corridas e erro máximo admissível", url: "#", duracao: "22:10" },
-        { id: "provadores-ihm-metering", tipo: "simulador", formato: "web", titulo: "IHM Metering", descricao: "Interface de simulação para a prática do curso de Provadores Compacto.", url: "https://flowcoresolutions.com.br/ihm-metering.html" },
+        { id: "provadores-ihm-metering", tipo: "simulador", formato: "web", titulo: "IHM Metering", descricao: "Interface de simulação para a prática do curso de Provadores Compacto.", url: "#app/ihm-metering" },
         { id: "m7", tipo: "certificado", formato: "pdf", titulo: "Certificado de conclusão", url: "#", emitido: false }
       ]
     },

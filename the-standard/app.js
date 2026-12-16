@@ -127,7 +127,7 @@ const supplementalMaterialsByCourse = {
       formato: "web",
       titulo: "IHM Metering",
       descricao: "Interface de simulação para a prática do curso de Provadores Compacto.",
-      url: "https://flowcoresolutions.com.br/ihm-metering.html"
+      url: "#app/ihm-metering"
     }
   ]
 };
@@ -578,7 +578,8 @@ function mapRemoteMaterial(item) {
     titulo: item.title,
     descricao: item.description,
     duracao: item.duration,
-    url: item.public_url || "#",
+    // A IHM Metering abre por dentro do curso, mesmo que a tabela materials ainda aponte para o endereço público.
+    url: item.id === "provadores-ihm-metering" ? "#app/ihm-metering" : (item.public_url || "#"),
     emitido: item.type === "certificado" && Boolean(item.public_url)
   };
 }
@@ -657,6 +658,7 @@ function renderRoute() {
   document.querySelector(".nav-group")?.classList.toggle("is-open", view === "flowcore-tools");
 
   if (view === "curso" && id) renderCourse(id);
+  else if (view === "app" && id) renderCourseApp(id);
   else if (view === "biblioteca") renderLibrary();
   else if (view === "video-institucional") {
     renderInstitutionalVideoCleanPage();
@@ -1074,6 +1076,76 @@ function renderCourse(id) {
   bindCompletionControls();
 }
 
+// Aplicações privadas abertas por dentro do curso (rota #app/<id>).
+// O HTML vem da Edge Function get-course-app, que confere sessão e acesso ao curso.
+const COURSE_APPS = {
+  "ihm-metering": { titulo: "IHM Metering", cursoId: "provadores-compactos" }
+};
+
+async function fetchCourseAppHtml(appId) {
+  const { data } = await client.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw Object.assign(new Error("Sessão expirada. Entre novamente."), { status: 401 });
+
+  const response = await fetch(`${FLOWCORE_SUPABASE_URL}/functions/v1/get-course-app`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: appId })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.html) {
+    const message = response.status === 403
+      ? "Seu acesso a este curso não está ativo. Fale com o suporte da FlowCore Academy."
+      : response.status === 401
+        ? "Sessão expirada. Entre novamente."
+        : "Não foi possível abrir a aplicação agora. Tente novamente em instantes.";
+    throw Object.assign(new Error(message), { status: response.status });
+  }
+  return result.html;
+}
+
+async function renderCourseApp(appId) {
+  const meta = COURSE_APPS[appId];
+  if (!meta) {
+    renderEmptyState();
+    return;
+  }
+
+  const route = window.location.hash;
+  app.innerHTML = `
+    <section class="course-app">
+      <div class="course-app-bar">
+        <a class="text-link" href="#curso/${escapeAttribute(meta.cursoId)}">Voltar para o curso</a>
+        <h1>${escapeHtml(meta.titulo)}</h1>
+      </div>
+      <div class="course-app-stage" id="courseAppStage">
+        <p class="course-app-status">Carregando a aplicação...</p>
+      </div>
+    </section>
+  `;
+  const stage = document.querySelector("#courseAppStage");
+
+  let html;
+  try {
+    html = await fetchCourseAppHtml(appId);
+  } catch (error) {
+    if (window.location.hash === route && stage.isConnected) {
+      stage.innerHTML = `<p class="course-app-status is-error">${escapeHtml(error.message)}</p>`;
+    }
+    return;
+  }
+  if (window.location.hash !== route || !stage.isConnected) return; // aluno saiu da tela durante o carregamento
+
+  // Sem allow-same-origin: a aplicação roda isolada e não enxerga a sessão do The-Standard.
+  const frame = document.createElement("iframe");
+  frame.title = meta.titulo;
+  frame.className = "course-app-frame";
+  frame.setAttribute("sandbox", "allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms");
+  frame.setAttribute("allow", "fullscreen");
+  frame.srcdoc = html;
+  stage.replaceChildren(frame);
+}
+
 function renderCourseMaterials(groups) {
   const content = Object.keys(materialLabels)
     .filter(type => type !== "video")
@@ -1282,10 +1354,12 @@ function renderMaterialItem(item) {
         <div>
           <span class="type-chip">Simulador</span>
           <h3>${item.titulo}</h3>
-          <p>Aplicação web externa</p>
+          <p>${String(item.url).startsWith("#") ? "Aplicação dentro do curso" : "Aplicação web externa"}</p>
         </div>
         <div class="material-actions">
-          <a class="secondary-button" href="${item.url}" target="_blank" rel="noopener noreferrer">Abrir</a>
+          ${String(item.url).startsWith("#")
+            ? `<a class="secondary-button" href="${escapeAttribute(item.url)}">Abrir</a>`
+            : `<a class="secondary-button" href="${item.url}" target="_blank" rel="noopener noreferrer">Abrir</a>`}
           ${completionControl}
         </div>
       </article>
