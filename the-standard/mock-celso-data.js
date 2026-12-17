@@ -65,7 +65,7 @@ const MOCK = {
     {
       id: "medidores-vazao",
       titulo: "Medidores de Vazão",
-      capa: "assets/capa-medidores.png",
+      capa: "assets/capa-medidores-v2.jpg",
       descricao: "Fundamentos, operação e leitura crítica de medidores de vazão para rotina industrial.",
       valor: 550,
       status: "Disponível",
@@ -177,7 +177,7 @@ const MOCK = {
     {
       id: "medidores-vazao",
       titulo: "Medidores de Vazao",
-      capa: "assets/capa-medidores.png",
+      capa: "assets/capa-medidores-v2.jpg",
       descricao: "Fundamentos, operacao e leitura critica de medidores de vazao para rotina industrial.",
       valor: 550,
       status: "Disponivel",
@@ -229,7 +229,7 @@ const MOCK = {
     {
       id: "medidores-vazao",
       titulo: "Medidores de Vazão com Ênfase em Manutenção e Operação",
-      capa: "assets/capa-medidores.png",
+      capa: "assets/capa-medidores-v2.jpg",
       descricao: "Princípios, operação, manutenção e interpretação de medidores de vazão em produção.",
       liberado_em: "2026-01-05",
       progresso: 100,
