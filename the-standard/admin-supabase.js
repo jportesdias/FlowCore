@@ -273,7 +273,9 @@ async function ensureDefaultCourses() {
     status: "published"
   }));
 
-  const { error } = await client.from("courses").upsert(rows, { onConflict: "id" });
+  // Só cria cursos que ainda não existem: nunca sobrescreve capa/título já gravados no banco
+  // (uma aba antiga do admin aberta voltava as capas antigas).
+  const { error } = await client.from("courses").upsert(rows, { onConflict: "id", ignoreDuplicates: true });
   if (error) throw new Error(adminErrorMessage(error));
 }
 
