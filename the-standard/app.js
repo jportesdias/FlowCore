@@ -787,7 +787,7 @@ function renderJornada(cursos) {
     const status = concluido
       ? "Concluído"
       : emAndamento
-        ? `Em andamento · ${Number(curso.videoAulasConcluidas || 0)} de ${Number(curso.videoAulasTotal || 0)} aulas`
+        ? `Em andamento · ${Number(curso.aulasConcluidas || 0)} de ${Number(curso.aulasTotal || 0)} aulas`
         : "Liberado";
     return `
       <li class="cockpit-step ${classe}">
@@ -837,7 +837,7 @@ function renderCourseBands(cursos) {
           <span class="eyebrow">Trilha liberada</span>
           <strong>${escapeHtml(curso.titulo)}</strong>
           <p>${escapeHtml(curso.descricao)}</p>
-          <small class="cockpit-band-meta">${Number(curso.videoAulasConcluidas || 0)} de ${Number(curso.videoAulasTotal || 0)} aulas assistidas</small>
+          <small class="cockpit-band-meta">${Number(curso.aulasConcluidas || 0)} de ${Number(curso.aulasTotal || 0)} aulas assistidas</small>
           <div class="cockpit-bar"><span style="width: ${Number(curso.progresso || 0)}%"></span></div>
         </div>
         <span class="cockpit-band-cta">Acessar</span>
@@ -4365,24 +4365,19 @@ function getAccessibleCourses() {
 
 function updateCourseProgress() {
   state.cursos.forEach(curso => {
-    // Todas as aulas do curso contam. O curso só fica concluído com 100% das aulas marcadas.
-    const measurableMaterials = (curso.materiais || []).filter(item => item.tipo !== "certificado");
+    // Só os vídeos contam como aula. Apostilas e simuladores não entram no progresso.
+    // O curso só fica concluído com 100% dos vídeos marcados.
+    const measurableMaterials = (curso.materiais || []).filter(item => item.tipo === "video");
     if (!measurableMaterials.length) {
       curso.progresso = 0;
       curso.aulasTotal = 0;
       curso.aulasConcluidas = 0;
-      curso.videoAulasTotal = 0;
-      curso.videoAulasConcluidas = 0;
       return;
     }
 
     const completedCount = measurableMaterials.filter(item => isMaterialCompleted(item.id)).length;
     curso.aulasTotal = measurableMaterials.length;
     curso.aulasConcluidas = completedCount;
-    // Texto "X de Y aulas" conta só os vídeos; apostilas e simuladores entram apenas no percentual.
-    const videoAulas = measurableMaterials.filter(item => item.tipo === "video");
-    curso.videoAulasTotal = videoAulas.length;
-    curso.videoAulasConcluidas = videoAulas.filter(item => isMaterialCompleted(item.id)).length;
     if (completedCount === measurableMaterials.length) {
       curso.progresso = 100;
       return;
