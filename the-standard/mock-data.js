@@ -205,7 +205,7 @@ const MOCK = {
         { id: "ia-dominio-aula-03", tipo: "video", titulo: "Aula 3 - O que é Grounding e por que as fontes importam", descricao: "Veja como o grounding conecta respostas às fontes e reduz informações sem sustentação.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=c5cc7419-3466-4b5c-a727-ae70e8b23abf", duracao: "Vídeo liberado" },
         { id: "ia-dominio-aula-04", tipo: "video", titulo: "Aula 4 - Familiarização com o Gemini Notebook", descricao: "Conheça a interface e os principais recursos do Gemini Notebook para iniciar o trabalho com fontes e conteúdos técnicos.", url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=992d5a23-b3c3-4543-b094-6b7c1a2ca0fa", duracao: "Vídeo liberado" },
         { id: "ia-dominio-aula-05", tipo: "video", titulo: "Aula 5 - Aprendendo Gemini Notebook", descricao: "Aprendendo a usar o Gemini Notebook.", url: "#", duracao: "Em breve" },
-        { id: "ia-dominio-aula-06", tipo: "video", titulo: "Aula 6 - AI News Core - novidades sobre AI", descricao: "Novidades sobre AI.", url: "#", duracao: "Em breve" },
+        { id: "ia-dominio-aula-06", tipo: "video", titulo: "Aula 6 - AI News Core - novidades sobre AI", descricao: "Em breve nova aula com novidades.", url: "#", duracao: "Em breve" },
       ]
     }
   ]
