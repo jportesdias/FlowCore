@@ -100,7 +100,7 @@ const MOCK = {
     {
       id: "provadores-compactos",
       titulo: "Provadores Compacto",
-      capa: "assets/capa-provadores.png",
+      capa: "assets/capa-provadores-v2.jpg",
       descricao: "Conceitos e prática aplicada para operação, prova e interpretação de resultados com provadores compactos.",
       valor: 600,
       status: "Disponível",
@@ -143,7 +143,7 @@ const MOCK = {
     {
       id: "provadores-compactos",
       titulo: "Provadores Compactos & Simulação",
-      capa: "assets/capa-provadores.png",
+      capa: "assets/capa-provadores-v2.jpg",
       descricao: "Calibração de medidores com provadores compactos e simulação operacional.",
       liberado_em: "2026-06-18",
       progresso: 42,
