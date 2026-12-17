@@ -90,7 +90,7 @@ const MOCK = {
     {
       id: "medidores-vazao-basico",
       titulo: "Medidores de Vazão Básico",
-      capa: "assets/capa-medidores.png",
+      capa: "assets/capa-medidores-v2.jpg",
       descricao: "Curso introdutório sobre conceitos gerais e tecnologias de medição de vazão.",
       valor: null,
       status: "Em breve",
@@ -165,7 +165,7 @@ const MOCK = {
     {
       id: "medidores-vazao-basico",
       titulo: "Medidores de Vazão Básico",
-      capa: "assets/capa-medidores.png",
+      capa: "assets/capa-medidores-v2.jpg",
       descricao: "Curso introdutório sobre conceitos gerais e tecnologias de medição de vazão.",
       liberado_em: "",
       progresso: 0,
