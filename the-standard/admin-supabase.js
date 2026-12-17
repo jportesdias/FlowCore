@@ -9,7 +9,7 @@ const defaultCourses = [
   { id: "medidores-vazao", title: "Medidores de Vazão: Requisitos de Instalação & Troubleshooting", description: "Tecnologias, aplicações, montagem e troubleshooting de medidores de vazão.", cover_path: "assets/capa-medidores-v2.jpg" },
   { id: "provadores-compactos", title: "Provadores Compacto", description: "Operação, prova e interpretação com provadores compactos.", cover_path: "assets/capa-provadores-v3.jpg" },
   { id: "computadores-vazao", title: "Computadores de Vazão", description: "Configuração, operação e interpretação de computadores de vazão.", cover_path: "assets/computador-vazao2.png" },
-  { id: "ia-dominio-tecnico", title: "IA para Domínio Técnico", description: "Uso prático de IA para estudo e documentação técnica.", cover_path: "assets/IA-domnio.png" }
+  { id: "ia-dominio-tecnico", title: "IA para Domínio Técnico", description: "Uso prático de IA para estudo e documentação técnica.", cover_path: "assets/capa-ia-dominio-v2.jpg" }
 ];
 
 const client = window.supabase?.createClient(FLOWCORE_SUPABASE_URL, FLOWCORE_SUPABASE_ANON_KEY, {

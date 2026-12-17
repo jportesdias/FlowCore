@@ -85,7 +85,7 @@ const MOCK = {
     {
       id: "ia-dominio-tecnico",
       titulo: "IA para Domínio Técnico",
-      capa: "assets/IA-domnio.png",
+      capa: "assets/capa-ia-dominio-v2.jpg",
       descricao: "Uso prático de IA para acelerar estudo, consulta técnica e domínio de documentação industrial.",
       valor: 97,
       status: "Disponível",
@@ -197,7 +197,7 @@ const MOCK = {
     {
       id: "ia-dominio-tecnico",
       titulo: "IA para Dominio Tecnico",
-      capa: "assets/IA-domnio.png",
+      capa: "assets/capa-ia-dominio-v2.jpg",
       descricao: "Uso pratico de IA para acelerar estudo, consulta tecnica e dominio de documentacao industrial.",
       valor: 97,
       status: "Disponivel",
