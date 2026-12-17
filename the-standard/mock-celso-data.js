@@ -105,7 +105,7 @@ const MOCK = {
     {
       id: "computadores-vazao",
       titulo: "Curso de Computadores de Vazão",
-      capa: "assets/computador-vazao2.png",
+      capa: "assets/capa-computadores-vazao-v2.jpg",
       descricao: "Aplicação prática de computadores de vazão, configuração, operação e interpretação de dados.",
       valor: 650,
       status: "Disponível",
@@ -217,7 +217,7 @@ const MOCK = {
     {
       id: "computadores-vazao",
       titulo: "Curso de Computadores de Vazao",
-      capa: "assets/computador-vazao2.png",
+      capa: "assets/capa-computadores-vazao-v2.jpg",
       descricao: "Aplicacao pratica de computadores de vazao, configuracao, operacao e interpretacao de dados.",
       valor: 650,
       status: "Disponivel",
