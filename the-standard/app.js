@@ -4365,9 +4365,9 @@ function getAccessibleCourses() {
 
 function updateCourseProgress() {
   state.cursos.forEach(curso => {
-    // Só os vídeos contam como aula. Apostilas e simuladores não entram no progresso.
-    // O curso só fica concluído com 100% dos vídeos marcados.
-    const measurableMaterials = (curso.materiais || []).filter(item => item.tipo === "video");
+    // Só os vídeos já liberados contam como aula. Apostilas, simuladores e aulas "Em breve"
+    // (ainda sem vídeo) não entram no progresso. O curso fica concluído com 100% desses vídeos marcados.
+    const measurableMaterials = (curso.materiais || []).filter(item => item.tipo === "video" && isVideoReleased(item));
     if (!measurableMaterials.length) {
       curso.progresso = 0;
       curso.aulasTotal = 0;
