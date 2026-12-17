@@ -5306,3 +5306,88 @@ dd {
     min-height: 480px;
   }
 }
+
+/* Capas de curso sempre quadradas (1:1), para a imagem aparecer inteira.
+   Fica no fim do arquivo para valer sobre as regras de tamanho antigas. */
+.cockpit-v2 .cockpit-band {
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+}
+
+.cockpit-v2 .cockpit-band img,
+.finance-course-card img,
+.store-course-row img {
+  width: 132px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.finance-course-card,
+.store-course-row {
+  grid-template-columns: 132px minmax(0, 1fr);
+}
+
+.course-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+}
+
+.course-hero img {
+  aspect-ratio: 1 / 1;
+}
+
+.course-card,
+.catalog-card {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+}
+
+.course-card img,
+.catalog-card img {
+  width: 160px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.video-thumb {
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+}
+
+.video-thumb-image {
+  aspect-ratio: 1 / 1;
+}
+
+.video-thumb-image img {
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 720px) {
+  .cockpit-v2 .cockpit-band,
+  .finance-course-card,
+  .store-course-row,
+  .course-card,
+  .catalog-card {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-v2 .cockpit-band img,
+  .finance-course-card img,
+  .store-course-row img,
+  .course-hero img,
+  .course-card img,
+  .catalog-card img {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+  }
+
+  .video-thumb {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}
