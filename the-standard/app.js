@@ -103,7 +103,7 @@ const supplementalMaterialsByCourse = {
       titulo: "Aula 4 - Simulador e Certificação",
       descricao: "Aplicação prática no simulador e orientações para a etapa de certificação do curso.",
       duracao: "Vídeo liberado",
-      url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=d35c5c0e-6e66-42d0-a2f5-34cd9ac55d9a"
+      url: "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=1cc4b155-45f3-4ebc-be66-c0c4630f23ff"
     },
     {
       id: "provadores-apostila-completa",
