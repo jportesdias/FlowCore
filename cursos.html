@@ -293,6 +293,16 @@
     .course__contact { font-size: 15px; color: var(--muted); }
     .course__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
+    .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .track { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 28px 28px 8px; }
+    .track h3 { font-size: 12px; font-weight: 400; letter-spacing: .28em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+    .track ul { list-style: none; }
+    .track li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 0; }
+    .track li + li { border-top: 1px solid var(--line); }
+    .track h4 { font-size: 17px; font-weight: 400; line-height: 1.35; }
+    .track li p { font-size: 14px; color: var(--body); }
+    .catalog__actions { display: flex; justify-content: center; margin-top: 40px; }
+
     /* Pilares */
     .pillars {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -384,6 +394,7 @@
       .course:nth-of-type(even) .course__media { order: 0; }
       .course__media { aspect-ratio: 1 / 1; }
       .agenda { grid-template-columns: minmax(0, 1fr); }
+      .catalog { grid-template-columns: minmax(0, 1fr); }
       .pillars { grid-template-columns: minmax(0, 1fr); }
       .pillar, .pillar + .pillar { padding: 24px 0 16px; border-left: 0; border-bottom: 1px solid var(--line); }
       .site-header__brand img { width: 124px; }
@@ -494,9 +505,9 @@
               <div><span class="agenda__month">Janeiro · 2027</span><span class="agenda__day agenda__day--tbc">Datas a confirmar</span></div>
               <span class="tag">Ao vivo</span>
             </div>
-            <h3>Computadores de Vazão: O&amp;M</h3>
-            <p>Operação e manutenção de computadores de vazão.</p>
-            <div class="agenda__meta"><span>12h · On-line</span><a class="text-link" href="https://wa.me/5524998788760" target="_blank" rel="noopener">WhatsApp<span></span></a></div>
+            <h3>Computadores de Vazão: Configuração e Parametrização</h3>
+            <p>Configuração prática com simulação, operação e manutenção.</p>
+            <div class="agenda__meta"><span>24h · On-line</span><a class="text-link" href="https://wa.me/5524998788760" target="_blank" rel="noopener">WhatsApp<span></span></a></div>
           </article>
         </div>
 
@@ -577,6 +588,103 @@
           </div>
         </article>
 
+      </div>
+    </section>
+
+    <section class="section section--surface" id="catalogo" aria-labelledby="catalogo-title">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <div>
+            <span class="eyebrow">FlowCore Academy · Catálogo</span>
+            <h2 class="section-title" id="catalogo-title">Catálogo de cursos</h2>
+          </div>
+          <p>Treinamentos em medição, calibração, gás e automação.</p>
+        </div>
+        <div class="catalog">
+          <article class="track reveal">
+            <h3>Medição de vazão</h3>
+            <ul>
+              <li>
+                <div><h4>Formação em Metrologia e Medidores de Vazão</h4><p>Fundamentos, tecnologias e critérios metrológicos.</p></div>
+                <span class="tag">24h</span>
+              </li>
+              <li>
+                <div><h4>Medidores de Vazão: Requisitos de Instalação e Troubleshooting</h4><p>Instalação e diagnóstico de falhas em campo.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Medidores Ultrassônicos e Coriolis</h4><p>Operação, diagnósticos e verificação.</p></div>
+                <span class="tag">24h</span>
+              </li>
+            </ul>
+          </article>
+          <article class="track reveal">
+            <h3>Calibração e metrologia</h3>
+            <ul>
+              <li>
+                <div><h4>Sistemas de Calibração Fixos</h4><p>Provadores fixos, operação e prova de medidores.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Provadores Compactos e Simulação de Calibração Offshore</h4><p>Prova com simulador.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Cálculo de Incerteza de Medição</h4><p>Balanço de incerteza em sistemas de medição.</p></div>
+                <span class="tag">12h</span>
+              </li>
+            </ul>
+          </article>
+          <article class="track reveal">
+            <h3>Medição e processamento de gás</h3>
+            <ul>
+              <li>
+                <div><h4>Medição de Gás por Placa de Orifício e Inspeção Dimensional</h4><p>Cálculo, instalação e inspeção.</p></div>
+                <span class="tag">24h</span>
+              </li>
+              <li>
+                <div><h4>Medidores de Flare</h4><p>Tecnologias, instalação e verificação.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Processamento de Gás Natural</h4><p>Etapas do processo e especificação do gás.</p></div>
+                <span class="tag">24h</span>
+              </li>
+              <li>
+                <div><h4>Cromatografia e Qualidade do Gás Natural</h4><p>Análise, calibração e interpretação.</p></div>
+                <span class="tag">30h</span>
+              </li>
+            </ul>
+          </article>
+          <article class="track reveal">
+            <h3>Automação, qualidade e gestão</h3>
+            <ul>
+              <li>
+                <div><h4>Computadores de Vazão: Configuração e Parametrização com Simulação</h4><p>Configuração prática, operação e manutenção.</p></div>
+                <span class="tag">24h</span>
+              </li>
+              <li>
+                <div><h4>Amostradores Automáticos e Analisadores de BSW</h4><p>Amostragem representativa e teor de água.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Medição Fiscal: Regulamentação e Auditoria</h4><p>Requisitos ANP/Inmetro e evidências.</p></div>
+                <span class="tag">12h</span>
+              </li>
+              <li>
+                <div><h4>Balanço de Massa e Alocação da Produção</h4><p>Fechamento, desvios e alocação.</p></div>
+                <span class="tag">24h</span>
+              </li>
+              <li>
+                <div><h4>IA para Domínio Técnico</h4><p>IA aplicada ao estudo e à rotina técnica.</p></div>
+                <span class="tag">12h</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+        <div class="catalog__actions">
+          <a class="btn btn--primary" href="https://wa.me/5524998788760" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
       </div>
     </section>
 
