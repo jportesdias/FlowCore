@@ -225,83 +225,6 @@
       font-size: 13px; color: var(--muted); letter-spacing: .06em;
     }
 
-    /* Calendário */
-    .cal {
-      margin-top: 28px;
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      border: 1px solid var(--line); border-radius: var(--radius);
-      background: var(--bg); overflow: hidden;
-    }
-    .cal__board { padding: 32px 32px 26px; border-right: 1px solid var(--line); background: var(--surface); }
-    .cal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .cal__title { font-size: 22px; font-weight: 300; letter-spacing: .01em; text-transform: capitalize; }
-    .cal__nav {
-      width: 44px; height: 44px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: transparent; border: 1px solid var(--line-strong); color: var(--ink);
-      cursor: pointer; transition: border-color .3s ease, color .3s ease, opacity .3s ease;
-    }
-    .cal__nav:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); }
-    .cal__nav:disabled { opacity: .3; cursor: default; }
-    .cal__nav svg { width: 16px; height: 16px; }
-    .cal__week, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .cal__week span {
-      text-align: center; padding-bottom: 10px;
-      font-size: 11px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
-    }
-    .cal__day {
-      position: relative; height: 48px;
-      display: grid; place-items: center;
-      font: 300 16px/1 "Jost", sans-serif; color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      border-radius: 50%; border: 0; background: transparent;
-    }
-    .cal__day--weekend { color: var(--muted); }
-    .cal__day--today::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px;
-      transform: translate(-50%, -50%); border-radius: 50%;
-      border: 1px solid var(--line-strong);
-    }
-    button.cal__day {
-      cursor: pointer; color: #fff; font-weight: 400;
-      background: var(--c);
-      width: 42px; height: 42px; margin: auto;
-      transition: transform .3s var(--ease), box-shadow .3s ease;
-    }
-    button.cal__day:hover { transform: scale(1.08); }
-    button.cal__day[aria-pressed="true"] { transform: scale(1.08); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
-    .cal__legend {
-      display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 20px; padding-top: 16px;
-      border-top: 1px solid var(--line); font-size: 13px; color: var(--body);
-    }
-    .cal__legend span { display: inline-flex; align-items: center; gap: 8px; }
-    .cal__legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-    .cal__side { padding: 32px; display: flex; flex-direction: column; gap: 16px; }
-    .cal__side h3 { font-size: 24px; font-weight: 300; line-height: 1.25; }
-    .cal__side > p { color: var(--body); font-size: 15px; }
-    .cal__picked { font-size: 13px; letter-spacing: .06em; color: var(--muted); min-height: 1.4em; }
-    .cal__list { display: flex; flex-direction: column; gap: 12px; }
-    .cal-course {
-      position: relative; background: var(--surface);
-      border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 20px 20px 16px 24px;
-      display: flex; flex-direction: column; gap: 6px;
-      transition: border-color .3s ease, box-shadow .3s ease;
-    }
-    .cal-course::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); }
-    .cal-course.is-active { border-color: var(--line-strong); box-shadow: 0 10px 30px -18px rgba(31, 78, 140, .35); }
-    .cal-course h4 { font-size: 17px; font-weight: 400; line-height: 1.35; }
-    .cal-course p { font-size: 14px; color: var(--body); }
-    .cal-course__actions { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 4px; }
-    .cal-course__actions a, .cal-course__actions button {
-      display: inline-flex; align-items: center; gap: 8px;
-      min-height: 40px; padding: 0;
-      background: none; border: 0; cursor: pointer;
-      font: 500 11px/1 "Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase;
-      color: var(--navy); text-decoration: none;
-    }
-    .cal-course__actions svg { width: 14px; height: 14px; }
-    .cal-course__actions a:hover, .cal-course__actions button:hover { color: var(--navy-deep); text-decoration: underline; text-underline-offset: 4px; }
 
     /* Cursos */
     .course {
@@ -364,13 +287,6 @@
     .facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
     .facts dt { font-size: 11px; font-weight: 400; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
     .facts dd { font-size: 16px; color: var(--ink); font-weight: 400; }
-    .sessions { list-style: none; border-top: 1px solid var(--line); }
-    .sessions li {
-      display: flex; justify-content: space-between; gap: 16px;
-      padding: 11px 0; border-bottom: 1px solid var(--line);
-      font-size: 15px; color: var(--body);
-    }
-    .sessions li strong { color: var(--ink); font-weight: 400; font-variant-numeric: tabular-nums; }
     .course__content { font-size: 15px; color: var(--body); }
     .course__content strong { color: var(--ink); }
     .course__note { font-size: 14px; color: var(--navy); font-weight: 400; }
@@ -463,10 +379,6 @@
       .site-nav a:not(.btn) { display: none; }
     }
     @media (max-width: 760px) {
-      .cal { grid-template-columns: minmax(0, 1fr); }
-      .cal__board { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 16px 20px; }
-      .cal__side { padding: 24px 16px; }
-      .cal__week span { letter-spacing: .08em; }
       body { font-size: 16px; }
       .section__head, .course, .standard, .quotes { grid-template-columns: minmax(0, 1fr); }
       .course:nth-of-type(even) .course__media { order: 0; }
@@ -481,7 +393,6 @@
       .quote { padding: 28px 24px 24px; }
       .quote p { font-size: 17px; }
       .site-footer__grid { grid-template-columns: minmax(0, 1fr); }
-      .sessions li { flex-direction: column; gap: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -562,7 +473,6 @@
         <div class="agenda">
           <article class="agenda__item reveal">
             <div class="agenda__top">
-              <div><span class="agenda__month">Novembro · 2026</span><span class="agenda__day">16 a 19</span></div>
               <span class="tag">Ao vivo</span>
             </div>
             <h3>Medidores de Vazão: Requisitos de Instalação e Troubleshooting</h3>
@@ -572,7 +482,6 @@
 
           <article class="agenda__item reveal">
             <div class="agenda__top">
-              <div><span class="agenda__month">Dezembro · 2026</span><span class="agenda__day">14 a 17</span></div>
               <span class="tag">Ao vivo</span>
             </div>
             <h3>Provadores Compactos &amp; Simulação de Prova Offshore</h3>
@@ -591,34 +500,6 @@
           </article>
         </div>
 
-        <div class="cal reveal" id="calendario">
-          <div class="cal__board">
-            <div class="cal__head">
-              <button class="cal__nav" type="button" data-step="-1" aria-label="Mês anterior">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-              </button>
-              <h3 class="cal__title" id="cal-title" aria-live="polite">novembro 2026</h3>
-              <button class="cal__nav" type="button" data-step="1" aria-label="Próximo mês">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-              </button>
-            </div>
-            <div class="cal__week" aria-hidden="true">
-              <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
-            </div>
-            <div class="cal__grid" id="cal-grid"></div>
-            <div class="cal__legend">
-              <span style="--c: #1F4E8C"><i></i>Medidores de Vazão</span>
-              <span style="--c: #CF641E"><i></i>Provadores Compactos</span>
-            </div>
-          </div>
-          <div class="cal__side">
-            <span class="eyebrow">Calendário de turmas</span>
-            <h3>Confira se as datas cabem na sua agenda</h3>
-            <p>Toque em um dia marcado para ver a turma. Os horários são de Brasília. Se quiser, reserve as datas direto no seu calendário.</p>
-            <p class="cal__picked" id="cal-picked" aria-live="polite"></p>
-            <div class="cal__list" id="cal-list"></div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -631,19 +512,13 @@
             <img loading="lazy" decoding="async" src="academy/provadores.jpg" alt="Curso Provadores Compactos &amp; Simulação de Prova Offshore" width="1000" height="1000" />
           </div>
           <div class="course__body">
-            <span class="eyebrow">Dezembro · On-line ao vivo</span>
+            <span class="eyebrow">On-line ao vivo</span>
             <h2>Provadores Compactos &amp; Simulação de Prova Offshore</h2>
             <p>Do princípio de funcionamento aos critérios metrológicos de prova. Aprenda a conduzir, interpretar e validar provas com compact provers em sistemas fiscais e de apropriação, com prática orientada em simulador.</p>
             <dl class="facts">
               <div><dt>Carga horária</dt><dd>12 horas</dd></div>
               <div><dt>Formato</dt><dd>On-line ao vivo</dd></div>
             </dl>
-            <ul class="sessions" aria-label="Datas da próxima turma">
-              <li><strong>14/12/2026</strong> segunda-feira, 19h às 22h</li>
-              <li><strong>15/12/2026</strong> terça-feira, 19h às 22h</li>
-              <li><strong>16/12/2026</strong> quarta-feira, 19h às 22h</li>
-              <li><strong>17/12/2026</strong> quinta-feira, 19h às 22h</li>
-            </ul>
             <p class="course__content"><strong>Conteúdo:</strong> REQ-CP, cálculo de MF, repetibilidade fiscal e de apropriação, diagnóstico de falhas, relatório metrológico.</p>
             <p class="course__note">Este treinamento é programado em janelas concentradas ao longo do ano.</p>
             <p class="course__contact">Entre em contato com o nosso WhatsApp para maiores informações.</p>
@@ -661,19 +536,13 @@
             <img loading="lazy" decoding="async" src="academy/medidores.jpg" alt="Curso de Medidores de Vazão" width="1000" height="1000" />
           </div>
           <div class="course__body">
-            <span class="eyebrow">Novembro · On-line ao vivo</span>
+            <span class="eyebrow">On-line ao vivo</span>
             <h2>Medidores de Vazão: Requisitos de Instalação e Troubleshooting</h2>
             <p>Requisitos de instalação que garantem a medição e diagnóstico de falhas em campo. Aprenda a identificar, interpretar e corrigir problemas em medidores de vazão com base em situações reais de operação.</p>
             <dl class="facts">
               <div><dt>Carga horária</dt><dd>12 horas</dd></div>
               <div><dt>Formato</dt><dd>On-line ao vivo</dd></div>
             </dl>
-            <ul class="sessions" aria-label="Datas da próxima turma">
-              <li><strong>16/11/2026</strong> segunda-feira, 19h às 22h</li>
-              <li><strong>17/11/2026</strong> terça-feira, 19h às 22h</li>
-              <li><strong>18/11/2026</strong> quarta-feira, 19h às 22h</li>
-              <li><strong>19/11/2026</strong> quinta-feira, 19h às 22h</li>
-            </ul>
             <p class="course__content"><strong>Conteúdo:</strong> requisitos de instalação, diagnóstico de falhas (troubleshooting) e leitura de medições em campo.</p>
             <p class="course__contact">Entre em contato com o nosso WhatsApp para maiores informações.</p>
             <div class="course__actions">
@@ -1031,178 +900,6 @@
         }).observe(hero);
       }
       raf = requestAnimationFrame(tick);
-    })();
-  </script>
-  <script>
-    (function () {
-      var grid = document.getElementById('cal-grid');
-      if (!grid) return;
-      var WA = 'https://wa.me/5524998788760';
-      var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-      var DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-      var COURSES = [
-        { id: 'medidores', short: 'Medidores de Vazão', name: 'Medidores de Vazão: Requisitos de Instalação e Troubleshooting', color: '#1F4E8C', dates: ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19'], anchor: '#curso-medidores' },
-        { id: 'provadores', short: 'Provadores Compactos', name: 'Provadores Compactos & Simulação de Prova Offshore', color: '#CF641E', dates: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'], anchor: '#curso-provadores' }
-      ];
-      var TBC = { 2027: { 0: { name: 'Computadores de Vazão: O&M', note: 'Janeiro de 2027 · datas a confirmar' } } };
-      var MIN = { y: 2026, m: 10 }, MAX = { y: 2027, m: 0 };
-
-      var byDate = {};
-      COURSES.forEach(function (c) { c.dates.forEach(function (d) { byDate[d] = c; }); });
-
-      function pad(n) { return (n < 10 ? '0' : '') + n; }
-      function key(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
-      function idx(v) { return v.y * 12 + v.m; }
-      function parse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-
-      var today = new Date();
-      var view = { y: today.getFullYear(), m: today.getMonth() };
-      if (idx(view) < idx(MIN) || idx(view) > idx(MAX)) view = { y: MIN.y, m: MIN.m };
-      var picked = null;
-
-      var title = document.getElementById('cal-title');
-      var list = document.getElementById('cal-list');
-      var pickedEl = document.getElementById('cal-picked');
-      var navs = document.querySelectorAll('.cal__nav');
-
-      function utcStamp(dateKey, hour) {
-        // Horário de Brasília (UTC-3, sem horário de verão)
-        var p = dateKey.split('-');
-        var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], hour + 3, 0, 0));
-        return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + '0000Z';
-      }
-      function rangeText(c) {
-        var a = parse(c.dates[0]), b = parse(c.dates[c.dates.length - 1]);
-        return a.getDate() + ' a ' + b.getDate() + ' de ' + MESES[b.getMonth()] + ' · ' + DIAS[a.getDay()].replace('-feira', '') + ' a ' + DIAS[b.getDay()].replace('-feira', '');
-      }
-      function googleUrl(c) {
-        var p = new URLSearchParams({
-          action: 'TEMPLATE',
-          text: 'FlowCore Academy | ' + c.name,
-          dates: utcStamp(c.dates[0], 19) + '/' + utcStamp(c.dates[0], 22),
-          recur: 'RRULE:FREQ=DAILY;COUNT=' + c.dates.length,
-          ctz: 'America/Sao_Paulo',
-          details: 'Curso on-line ao vivo, das 19h às 22h (Brasília). Informações: ' + WA
-        });
-        return 'https://calendar.google.com/calendar/render?' + p.toString();
-      }
-      function esc(t) { return t.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\;'); }
-      function downloadIcs(c) {
-        var now = new Date();
-        var stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
-        var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FlowCore Academy//Cursos//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-        c.dates.forEach(function (d, i) {
-          L.push('BEGIN:VEVENT',
-            'UID:' + c.id + '-' + d + '@flowcoresolutions.com.br',
-            'DTSTAMP:' + stamp,
-            'DTSTART:' + utcStamp(d, 19),
-            'DTEND:' + utcStamp(d, 22),
-            'SUMMARY:' + esc('FlowCore Academy | ' + c.name + ' (' + (i + 1) + '/' + c.dates.length + ')'),
-            'DESCRIPTION:' + esc('Curso on-line ao vivo, das 19h às 22h (Brasília). Informações: ' + WA),
-            'URL:https://flowcoresolutions.com.br/cursos',
-            'END:VEVENT');
-        });
-        L.push('END:VCALENDAR');
-        L = L.map(function (ln) {
-          var out = [];
-          while (ln.length > 73) { out.push(ln.slice(0, 73)); ln = ' ' + ln.slice(73); }
-          out.push(ln); return out.join('\r\n');
-        });
-        var blob = new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'flowcore-' + c.id + '.ics';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      }
-
-      var ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-      var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
-
-      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
-      function renderList() {
-        list.innerHTML = '';
-        var inMonth = COURSES.filter(function (c) {
-          return c.dates.some(function (d) { var x = parse(d); return x.getFullYear() === view.y && x.getMonth() === view.m; });
-        });
-        inMonth.forEach(function (c) {
-          var card = el('article', 'cal-course' + (picked && byDate[picked] === c ? ' is-active' : ''));
-          card.style.setProperty('--c', c.color);
-          card.appendChild(el('h4', null, c.name));
-          card.appendChild(el('p', null, rangeText(c)));
-          card.appendChild(el('p', null, '19h às 22h (Brasília) · ' + c.dates.length + ' encontros · 12h · on-line ao vivo'));
-          var act = el('div', 'cal-course__actions');
-          var g = el('a'); g.href = googleUrl(c); g.target = '_blank'; g.rel = 'noopener';
-          g.innerHTML = ICON_CAL; g.appendChild(document.createTextNode('Google Agenda'));
-          var ics = el('button'); ics.type = 'button';
-          ics.innerHTML = ICON_DL; ics.appendChild(document.createTextNode('Outlook / Apple'));
-          ics.setAttribute('aria-label', 'Baixar as datas de ' + c.short + ' para Outlook ou Apple Calendário');
-          ics.addEventListener('click', function () { downloadIcs(c); });
-          var det = el('a', null, 'Detalhes'); det.href = c.anchor;
-          act.appendChild(g); act.appendChild(ics); act.appendChild(det);
-          card.appendChild(act);
-          list.appendChild(card);
-        });
-        var t = TBC[view.y] && TBC[view.y][view.m];
-        if (t) {
-          var card = el('article', 'cal-course');
-          card.style.setProperty('--c', '#D3D7DE');
-          card.appendChild(el('h4', null, t.name));
-          card.appendChild(el('p', null, t.note));
-          card.appendChild(el('p', null, 'Entre em contato com o nosso WhatsApp para maiores informações.'));
-          var act = el('div', 'cal-course__actions');
-          var w = el('a', null, 'WhatsApp'); w.href = WA; w.target = '_blank'; w.rel = 'noopener';
-          act.appendChild(w); card.appendChild(act); list.appendChild(card);
-        }
-        if (!list.children.length) list.appendChild(el('p', null, 'Nenhuma turma neste mês.'));
-      }
-
-      function render() {
-        title.textContent = MESES[view.m] + ' ' + view.y;
-        navs[0].disabled = idx(view) <= idx(MIN);
-        navs[1].disabled = idx(view) >= idx(MAX);
-        grid.innerHTML = '';
-        var first = new Date(view.y, view.m, 1).getDay();
-        var days = new Date(view.y, view.m + 1, 0).getDate();
-        for (var i = 0; i < first; i++) grid.appendChild(el('span', 'cal__day'));
-        for (var d = 1; d <= days; d++) {
-          var k = key(view.y, view.m, d), c = byDate[k];
-          var dow = new Date(view.y, view.m, d).getDay();
-          var cell;
-          if (c) {
-            cell = el('button', 'cal__day', String(d));
-            cell.type = 'button';
-            cell.style.setProperty('--c', c.color);
-            cell.setAttribute('aria-pressed', picked === k ? 'true' : 'false');
-            cell.setAttribute('aria-label', d + ' de ' + MESES[view.m] + ', ' + DIAS[dow] + ': ' + c.short + ', 19h às 22h');
-            (function (k) { cell.addEventListener('click', function () { picked = picked === k ? null : k; render(); }); })(k);
-          } else {
-            cell = el('span', 'cal__day', String(d));
-          }
-          if (dow === 0 || dow === 6) cell.classList.add('cal__day--weekend');
-          if (k === key(today.getFullYear(), today.getMonth(), today.getDate())) cell.classList.add('cal__day--today');
-          grid.appendChild(cell);
-        }
-        if (picked && byDate[picked]) {
-          var pd = parse(picked), pc = byDate[picked];
-          var n = pc.dates.indexOf(picked) + 1;
-          pickedEl.textContent = DIAS[pd.getDay()] + ', ' + pd.getDate() + ' de ' + MESES[pd.getMonth()] + ' · encontro ' + n + ' de ' + pc.dates.length + ' · 19h às 22h';
-        } else {
-          pickedEl.textContent = '';
-        }
-        renderList();
-      }
-
-      navs.forEach(function (b) {
-        b.addEventListener('click', function () {
-          var v = idx(view) + (+b.getAttribute('data-step'));
-          view = { y: Math.floor(v / 12), m: v % 12 };
-          picked = null;
-          render();
-        });
-      });
-      render();
     })();
   </script>
 </body>
