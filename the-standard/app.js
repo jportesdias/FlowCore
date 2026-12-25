@@ -1147,6 +1147,13 @@ function renderCourse(id) {
   bindVideoButtons(curso);
   bindCoursePlaylist(curso);
   bindCompletionControls();
+  levarVideoAoTopo();
+}
+
+function levarVideoAoTopo() {
+  if (!window.matchMedia("(max-width: 600px) and (pointer: coarse)").matches) return;
+  if (!document.querySelector(".video-main-frame")) return;
+  requestAnimationFrame(() => window.scrollTo(0, app.offsetTop));
 }
 
 // Aplicações privadas abertas por dentro do curso (rota #app/<id>).
@@ -1457,6 +1464,7 @@ function bindCoursePlaylist(curso) {
         completion.innerHTML = renderMaterialCompletionControl(video);
         bindCompletionControls();
       }
+      levarVideoAoTopo();
     });
   });
 }
