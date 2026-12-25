@@ -40,3 +40,14 @@
 .legal-links a { color: #1e4c8b; text-decoration: underline; text-underline-offset: 3px; }
 .sidebar .legal-links { flex: 0 0 auto; margin: 0 22px 10px; }
 .sidebar .ghost-button { margin-bottom: 10px; }
+.terms-backdrop { position: fixed; inset: 0; z-index: 2147483600; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: rgba(7, 17, 33, .78); font-family: Jost, "Century Gothic", Calibri, sans-serif; }
+.terms-modal { box-sizing: border-box; width: min(440px, 100%); display: grid; gap: 16px; padding: 28px 30px; background: #fff; border-top: 5px solid #1e4c8b; color: #16263d; }
+.terms-modal h2 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; }
+.terms-modal p { margin: 0; color: #4d6282; }
+.terms-modal a { color: #1e4c8b; }
+.terms-modal label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.terms-modal input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
+.terms-modal button { min-height: 46px; border: 1px solid #1e4c8b; border-radius: 0; font: inherit; cursor: pointer; }
+.terms-modal [data-accept] { background: #1e4c8b; color: #fff; }
+.terms-modal [data-accept]:disabled { opacity: .45; cursor: default; }
+.terms-modal [data-leave] { background: none; color: #1e4c8b; }

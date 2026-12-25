@@ -368,6 +368,7 @@ async function openStudentSession() {
   try {
     // Só o essencial antes de desenhar a tela: dados do aluno e a situação do tour.
     await loadStudentState();
+    await exigirAceiteDosTermos(state.aluno.id);
 
     state.isAuthenticated = true;
     sidebar.classList.remove("is-hidden");
@@ -407,6 +408,57 @@ async function openStudentSession() {
     state.financeiro = { lancamentos: [] };
     renderLogin(error.message || "Nao foi possivel carregar sua area do aluno.", true);
   }
+}
+
+async function exigirAceiteDosTermos(studentId) {
+  const versao = "2026-12-25";
+  const { data, error } = await client
+    .from("terms_acceptance")
+    .select("version")
+    .eq("student_id", studentId)
+    .eq("version", versao)
+    .maybeSingle();
+  if (error || data) return;
+
+  const modal = document.createElement("div");
+  modal.className = "terms-backdrop";
+  modal.innerHTML = `
+    <section class="terms-modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+      <h2 id="termsTitle">Termos de Uso e Privacidade atualizados</h2>
+      <p>Leia os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. Para continuar, é preciso aceitar.</p>
+      <label><input type="checkbox" data-check /> <span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
+      <p data-status role="status"></p>
+      <button type="button" data-accept disabled>Aceitar e continuar</button>
+      <button type="button" data-leave>Sair</button>
+    </section>
+  `;
+  document.body.appendChild(modal);
+
+  const check = modal.querySelector("[data-check]");
+  const accept = modal.querySelector("[data-accept]");
+  check.addEventListener("change", () => {
+    accept.disabled = !check.checked;
+  });
+  modal.querySelector("[data-leave]").addEventListener("click", async () => {
+    await client.auth.signOut();
+    window.location.reload();
+  });
+
+  await new Promise(resolve => {
+    accept.addEventListener("click", async () => {
+      accept.disabled = true;
+      const { error: falha } = await client
+        .from("terms_acceptance")
+        .insert({ student_id: studentId, version: versao });
+      if (falha && falha.code !== "23505") {
+        modal.querySelector("[data-status]").textContent = "Não foi possível registrar o aceite. Tente novamente.";
+        accept.disabled = false;
+        return;
+      }
+      modal.remove();
+      resolve();
+    });
+  });
 }
 
 async function loadStudentState() {
