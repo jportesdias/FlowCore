@@ -36,3 +36,7 @@
   .sidebar .ghost-button { margin: 0; }
   .nav-title, .nav-stamp { display: none; }
 }
+.legal-links { margin: 14px 0 0; color: #4d6282; font-size: 13px; text-align: center; }
+.legal-links a { color: #1e4c8b; text-decoration: underline; text-underline-offset: 3px; }
+.sidebar .legal-links { flex: 0 0 auto; margin: 0 22px 10px; }
+.sidebar .ghost-button { margin-bottom: 10px; }
