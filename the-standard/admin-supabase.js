@@ -99,13 +99,28 @@ async function boot() {
   if (studentSearch) {
     studentSearch.addEventListener("input", () => {
       state.studentSearch = studentSearch.value;
+      state.studentPage = 1;
       renderStudents();
     });
   }
+  document.querySelector("#studentSort").addEventListener("change", event => {
+    state.studentSort = event.target.value;
+    state.studentPage = 1;
+    renderStudents();
+  });
+  document.querySelector("#studentPrevPage").addEventListener("click", () => {
+    state.studentPage -= 1;
+    renderStudents();
+  });
+  document.querySelector("#studentNextPage").addEventListener("click", () => {
+    state.studentPage += 1;
+    renderStudents();
+  });
   document.querySelectorAll("[data-student-filter]").forEach(button => {
     button.addEventListener("click", () => {
       showAdminScreen("students");
       state.studentFilter = button.dataset.studentFilter || "all";
+      state.studentPage = 1;
       renderStudents();
     });
   });
@@ -282,9 +297,9 @@ async function ensureDefaultCourses() {
 
 async function loadRemoteState() {
   const [studentsResult, coursesResult, accessResult, membershipsResult] = await Promise.all([
-    client.from("students").select("id,name,email,subscription_start_date,subscription_active").order("created_at", { ascending: false }),
+    fetchAllRows(() => client.from("students").select("id,name,email,subscription_start_date,subscription_active").order("created_at", { ascending: false }).order("id")),
     client.from("courses").select("id,title,description,cover_path,status").order("title", { ascending: true }),
-    client.from("course_access").select("student_id,course_id,valid_until,source"),
+    fetchAllRows(() => client.from("course_access").select("student_id,course_id,valid_until,source").order("student_id").order("course_id")),
     callStudentFunction({ action: "list_memberships" })
   ]);
 
@@ -578,43 +593,54 @@ async function callStudentFunction(payload) {
   return result;
 }
 
+const STUDENTS_PER_PAGE = 25;
+
 function renderStudents() {
   const list = document.querySelector("#studentList");
-  const filteredStudents = getFilteredStudents();
+  const pager = document.querySelector("#studentPager");
+  const students = sortStudents(getFilteredStudents());
 
   renderStudentCounters();
+  pager.hidden = students.length <= STUDENTS_PER_PAGE;
 
-  if (!state.students.length) {
-    list.innerHTML = '<p class="muted">Nenhum aluno cadastrado.</p>';
+  if (!students.length) {
+    list.innerHTML = state.students.length
+      ? '<p class="muted">Nenhum aluno encontrado para essa busca.</p>'
+      : '<p class="muted">Nenhum aluno cadastrado.</p>';
     return;
   }
 
-  if (!filteredStudents.length) {
-    list.innerHTML = '<p class="muted">Nenhum aluno encontrado para essa busca.</p>';
-    return;
-  }
+  const pages = Math.ceil(students.length / STUDENTS_PER_PAGE);
+  state.studentPage = Math.min(Math.max(state.studentPage || 1, 1), pages);
+  const first = (state.studentPage - 1) * STUDENTS_PER_PAGE;
+  const visible = students.slice(first, first + STUDENTS_PER_PAGE);
 
-  list.innerHTML = filteredStudents.map(student => `
-    <article class="student-row ${student.id === state.selectedStudentId ? "is-active" : ""}">
-      <div>
-        <strong>${escapeHtml(student.name)}</strong>
-        <span>${escapeHtml(student.email)}</span>
-        ${renderStudentMembership(student)}
-        ${renderStudentExpiryWarning(student)}
-        <span>ID: ${escapeHtml(student.id)}</span>
-      </div>
-      <div class="student-actions">
-        <button class="secondary-button" type="button" data-select-student="${student.id}">Selecionar</button>
-        <button class="secondary-button" type="button" data-edit-student="${student.id}">Editar</button>
-        <button class="danger-button" type="button" data-delete-student="${student.id}">Excluir</button>
-      </div>
-    </article>
-  `).join("");
+  list.innerHTML = `
+    <div class="student-line student-head">
+      <span>Aluno</span><span>E-mail</span><span>Plano</span><span>Vence em</span><span>Situação</span>
+    </div>
+    ${visible.map(renderStudentRow).join("")}
+  `;
+
+  document.querySelector("#studentPageInfo").textContent =
+    `${first + 1}–${first + visible.length} de ${students.length} · página ${state.studentPage} de ${pages}`;
+  document.querySelector("#studentPrevPage").disabled = state.studentPage === 1;
+  document.querySelector("#studentNextPage").disabled = state.studentPage === pages;
+
+  list.querySelectorAll("[data-open-student]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.openStudent;
+      state.openStudentId = state.openStudentId === id ? "" : id;
+      if (state.openStudentId) state.selectedStudentId = id;
+      render();
+    });
+  });
 
   list.querySelectorAll("[data-select-student]").forEach(button => {
     button.addEventListener("click", () => {
       state.selectedStudentId = button.dataset.selectStudent;
       render();
+      document.querySelector("#accessTitle").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
@@ -625,6 +651,64 @@ function renderStudents() {
   list.querySelectorAll("[data-delete-student]").forEach(button => {
     button.addEventListener("click", () => deleteStudent(button.dataset.deleteStudent));
   });
+}
+
+function renderStudentRow(student) {
+  const membership = getManualMembership(student.id) || getActiveMembership(student.id);
+  const status = getStudentStatus(membership);
+  const open = state.openStudentId === student.id;
+
+  return `
+    <article class="student-item ${open ? "is-open" : ""}">
+      <button class="student-line" type="button" aria-expanded="${open}" data-open-student="${student.id}">
+        <strong>${escapeHtml(student.name)}</strong>
+        <span class="student-email">${escapeHtml(student.email)}</span>
+        <span>${membership ? escapeHtml(planName(membership.planCode)) : "—"}</span>
+        <span>${membership?.validUntil ? formatDate(membership.validUntil) : "—"}</span>
+        <span><b class="student-badge ${status.style}">${status.label}</b></span>
+      </button>
+      ${open ? `
+        <div class="student-details">
+          <span>ID: ${escapeHtml(student.id)}${membership ? ` · ${escapeHtml(gatewayName(membership.gateway))}` : ""}</span>
+          <div class="student-actions">
+            <button class="secondary-button" type="button" data-select-student="${student.id}">Liberar cursos</button>
+            <button class="secondary-button" type="button" data-edit-student="${student.id}">Editar</button>
+            <button class="danger-button" type="button" data-delete-student="${student.id}">Excluir</button>
+          </div>
+        </div>
+      ` : ""}
+    </article>
+  `;
+}
+
+function getStudentStatus(membership) {
+  const days = membership?.validUntil ? getDaysFromToday(membership.validUntil) : null;
+  if (days === null) return { label: "Sem plano", style: "is-none" };
+  if (days < 0) return { label: "Vencido", style: "is-expired" };
+  if (days === 0) return { label: "Vence hoje", style: "is-warning" };
+  if (days <= 3) return { label: `Vence em ${days} dia${days === 1 ? "" : "s"}`, style: "is-warning" };
+  return { label: "Ativo", style: "is-active" };
+}
+
+function sortStudents(students) {
+  if (state.studentSort === "name") {
+    return [...students].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
+  }
+  if (state.studentSort === "expiry") {
+    const expiry = student => (getManualMembership(student.id) || getActiveMembership(student.id))?.validUntil || "9999";
+    return [...students].sort((a, b) => String(expiry(a)).localeCompare(String(expiry(b))));
+  }
+  return students;
+}
+
+async function fetchAllRows(buildQuery) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await buildQuery().range(from, from + 999);
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < 1000) return { data: rows, error: null };
+  }
 }
 
 function getFilteredStudents() {
@@ -701,28 +785,6 @@ function getManualMembership(studentId) {
     item.gateway === "manual" &&
     ["active", "paid"].includes(item.status)
   ) || null;
-}
-
-function renderStudentMembership(student) {
-  const membership = getManualMembership(student.id) || getActiveMembership(student.id);
-  if (!membership) return "<span>Acesso: validade não definida pelo Admin</span>";
-  const days = getDaysFromToday(membership.validUntil);
-  const remaining = days === null ? "Validade não definida" : days < 0
-    ? `Acesso vencido há ${Math.abs(days)} dia(s)`
-    : `Dias restantes: ${days}${days === 0 ? " · vence hoje" : ""}`;
-
-  return `<span>Plano: ${escapeHtml(planName(membership.planCode))} até ${formatDate(membership.validUntil)} · ${escapeHtml(gatewayName(membership.gateway))}</span><span><strong>${remaining}</strong></span>`;
-}
-
-function renderStudentExpiryWarning(student) {
-  const membership = getActiveMembership(student.id);
-  if (!isMembershipExpiringWithin(membership, 3)) return "";
-
-  const today = startOfLocalDay(new Date());
-  const validUntil = parseLocalDate(membership.validUntil);
-  const days = Math.round((validUntil.getTime() - today.getTime()) / 86400000);
-  const message = days === 0 ? "Acesso vence hoje" : `Acesso vence em ${days} dia${days === 1 ? "" : "s"}`;
-  return `<span class="student-expiry-warning">${message}</span>`;
 }
 
 async function exportStudentsSpreadsheet() {

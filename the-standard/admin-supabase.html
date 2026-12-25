@@ -62,18 +62,28 @@
     .student-directory-header h3 { margin-bottom: 4px; }
     .student-directory-header .student-filter-status { margin: 0; }
     .student-search { width: min(420px, 100%); min-height: 42px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
-    .student-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 12px; }
-    .student-row { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 15px; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #f8fafc; box-shadow: 0 4px 14px rgba(31, 63, 104, 0.04); }
-    .student-row.is-active { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; box-shadow: 0 0 0 3px rgba(229, 91, 19, 0.08); }
-    .student-row > div:first-child { min-width: 0; }
-    .student-row strong { display: block; margin-bottom: 5px; font-size: 15px; line-height: 1.35; }
-    .student-row span { display: block; overflow-wrap: anywhere; line-height: 1.45; }
-    .student-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 2px; }
-    .student-actions button { flex: 1 1 auto; min-height: 36px; padding: 0 12px; }
+    .student-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 1; }
+    .student-sort { min-height: 42px; border: 1px solid rgba(31, 63, 104, 0.14); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
+    .student-list { display: grid; gap: 6px; }
+    .student-item { border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #fff; }
+    .student-item.is-open { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; }
+    .student-line { width: 100%; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.8fr) minmax(0, 0.8fr) 100px 130px; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
+    button.student-line { cursor: pointer; }
+    .student-line strong { color: var(--text-heading); }
+    .student-head { min-height: 32px; color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .student-badge { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 12px; background: #eef2f6; color: #475569; }
+    .student-badge.is-active { background: #ecfdf5; color: #166534; }
+    .student-badge.is-warning { background: #fff7ed; color: #c2410c; }
+    .student-badge.is-expired { background: #fef2f2; color: #991b1b; }
+    .student-details { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-top: 1px solid rgba(31, 63, 104, 0.1); color: var(--text-muted); font-size: 12px; }
+    .student-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .student-actions button { min-height: 36px; padding: 0 12px; }
+    .student-pager { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; color: var(--text-muted); font-size: 13px; }
+    .student-pager button:disabled { opacity: 0.5; cursor: default; }
     .danger-button { border: 1px solid rgba(185, 28, 28, 0.28); color: #991b1b; background: #fff; }
     .danger-button:hover { background: #fef2f2; }
-    .student-row strong, .access-card strong { color: var(--text-heading); }
-    .student-row span, .access-card span { color: var(--text-muted); font-size: 13px; }
+    .access-card strong { color: var(--text-heading); }
+    .access-card span { color: var(--text-muted); font-size: 13px; }
     .access-grid { display: grid; gap: 12px; }
     .access-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #f8fafc; }
     .access-card.is-granted { background: #ecfdf5; border-color: rgba(22, 101, 52, 0.22); }
@@ -110,7 +120,10 @@
       .admin-shell { grid-template-columns: 1fr; }
       .admin-grid { grid-template-columns: 1fr; }
       .student-directory-header { align-items: stretch; flex-direction: column; gap: 10px; }
-      .student-search { width: 100%; }
+      .student-search, .student-sort { width: 100%; }
+      .student-head { display: none; }
+      .student-line { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+      .student-email { grid-column: 1 / -1; }
       .admin-main { padding: 16px; }
       .admin-header { flex-direction: column; align-items: stretch; }
       .admin-header-actions { display: grid; grid-template-columns: 1fr 1fr; }
@@ -268,9 +281,21 @@
             <h3 id="studentDirectoryTitle">Alunos</h3>
             <p id="studentFilterStatus" class="student-filter-status">Exibindo todos os alunos.</p>
           </div>
-          <input id="studentSearch" class="student-search" type="search" placeholder="Buscar por nome, e-mail ou ID" autocomplete="off" />
+          <div class="student-tools">
+            <input id="studentSearch" class="student-search" type="search" placeholder="Buscar por nome, e-mail ou ID" autocomplete="off" />
+            <select id="studentSort" class="student-sort" aria-label="Ordenar alunos">
+              <option value="recent">Cadastro mais recente</option>
+              <option value="name">Nome</option>
+              <option value="expiry">Vencimento</option>
+            </select>
+          </div>
         </div>
         <div id="studentList" class="student-list"></div>
+        <div id="studentPager" class="student-pager" hidden>
+          <span id="studentPageInfo"></span>
+          <button id="studentPrevPage" class="secondary-button" type="button">Anterior</button>
+          <button id="studentNextPage" class="secondary-button" type="button">Próxima</button>
+        </div>
       </section>
     </main>
   </div>

@@ -4,6 +4,8 @@ const client = window.supabase?.createClient(FLOWCORE_SUPABASE_URL, FLOWCORE_SUP
 
 const BLOCK_SECONDS = 5;
 const COMPLETE_AT = 0.9;
+const PER_PAGE = 25;
+let page = 1;
 const data = { students: [], courses: [], lessons: [], access: [], progress: [], activity: [], durations: new Map() };
 
 const statusBox = document.querySelector("#status");
@@ -25,14 +27,21 @@ async function boot() {
 
     await load();
     fillFilters();
-    courseFilter.addEventListener("change", render);
-    studentFilter.addEventListener("change", render);
+    const restart = () => { page = 1; render(); };
+    courseFilter.addEventListener("change", restart);
+    studentFilter.addEventListener("change", restart);
     document.querySelector("#clearFilters").addEventListener("click", () => {
       courseFilter.value = "";
       studentFilter.value = "";
-      render();
+      restart();
     });
     document.querySelector("#result").addEventListener("click", event => {
+      const step = event.target.closest("[data-page]");
+      if (step) {
+        page += Number(step.dataset.page);
+        render();
+        return;
+      }
       const row = event.target.closest("[data-student]");
       if (!row) return;
       studentFilter.value = row.dataset.student;
@@ -164,15 +173,19 @@ function listView(title, courseId) {
   const top = rows[0]?.seconds || 0;
   const totalLessons = courseId ? lessonsOf(courseId).length : 0;
 
+  const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  page = Math.min(Math.max(page, 1), pages);
+  const first = (page - 1) * PER_PAGE;
+
   return `
     <section class="panel">
       <h2>${title}</h2>
       <div class="rows">
-        ${rows.map((row, index) => {
+        ${rows.slice(first, first + PER_PAGE).map((row, index) => {
           const share = courseId ? courseRatio(row, courseId) : top ? row.seconds / top : 0;
           return `
             <button class="row" type="button" data-student="${escapeHtml(row.student.id)}">
-              <span class="position">${index + 1}º</span>
+              <span class="position">${first + index + 1}º</span>
               <span class="cell name">
                 <strong>${escapeHtml(row.student.name)}</strong>
                 <span class="badge ${row.active ? "" : "is-expired"}">${row.active ? "Ativo" : "Vencido"}</span>
@@ -187,6 +200,13 @@ function listView(title, courseId) {
           `;
         }).join("") || `<p class="muted">Nenhum aluno encontrado.</p>`}
       </div>
+      ${pages > 1 ? `
+        <div class="pager">
+          <span class="muted">Página ${page} de ${pages} · ${rows.length} alunos</span>
+          <button class="secondary-button" type="button" data-page="-1" ${page === 1 ? "disabled" : ""}>Anterior</button>
+          <button class="secondary-button" type="button" data-page="1" ${page === pages ? "disabled" : ""}>Próxima</button>
+        </div>
+      ` : ""}
     </section>
   `;
 }
