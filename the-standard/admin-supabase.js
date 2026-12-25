@@ -199,7 +199,7 @@ async function showMfaStep() {
       const removed = await client.auth.mfa.unenroll({ factorId: pending.id });
       if (removed.error) throw new Error(removed.error.message);
     }
-    const enrolled = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: "Estação Admin" });
+    const enrolled = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: "Estação Admin", issuer: "Admin The Standard" });
     if (enrolled.error) throw new Error(enrolled.error.message);
     factor = enrolled.data;
     setup = enrolled.data.totp;
