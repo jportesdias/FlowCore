@@ -25,6 +25,15 @@ body::after {
 .ab-marca { width: min(330px, 70vw); transform: translateX(-50%); }
 .ab-saindo { opacity: 0 !important; transition: opacity .7s; }
 
+/* Área do instrutor */
+.instructor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+.instructor-grid .info-panel { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.instructor-grid .primary-button, .instructor-link { padding: 0 18px; justify-self: start; }
+.instructor-badge { justify-self: start; width: fit-content; margin: 0; padding: 4px 12px; border: 1.5px solid #1e4c8b; background: #fff; color: #1e4c8b; font-weight: 700; }
+.course-app.is-instructor .course-app-stage { border: 1px solid #1e4c8b; border-radius: 0; background: #f4f7fb; }
+.course-app.is-instructor .course-app-status { color: #16263d; }
+.course-app.is-instructor .course-app-status.is-error { color: #8c1f2b; }
+
 /* Acesso */
 .login-screen, .login-panel, .login-panel button, .login-panel input { font-family: Jost, "Century Gothic", "Calibri Light", Calibri, sans-serif; }
 .login-screen { min-height: 100vh; padding: 24px max(4.5vw, 34px); background: none; }
