@@ -2161,8 +2161,9 @@ async function loadAvatar() {
   const arquivo = (arquivos || []).find(item => item.name === "avatar.jpg");
   if (!arquivo) return;
 
-  const { data: publica } = bucket.getPublicUrl(`${uid}/avatar.jpg`);
-  state.avatarUrl = `${publica.publicUrl}?v=${encodeURIComponent(arquivo.updated_at || Date.now())}`;
+  const { data: assinada } = await bucket.createSignedUrl(`${uid}/avatar.jpg`, 86400);
+  if (!assinada) return;
+  state.avatarUrl = `${assinada.signedUrl}&v=${encodeURIComponent(arquivo.updated_at || Date.now())}`;
 }
 
 async function enviarAvatar(arquivo) {
