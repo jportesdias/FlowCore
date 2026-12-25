@@ -69,6 +69,8 @@
     .student-item.is-open { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; }
     .student-line { width: 100%; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.8fr) minmax(0, 0.8fr) 100px 80px 130px; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
     button.student-line { cursor: pointer; }
+    .student-sort-head { justify-self: start; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .student-sort-head:hover, .student-sort-head.is-active { color: var(--text-heading); text-decoration: underline; text-underline-offset: 4px; }
     .student-line strong { color: var(--text-heading); }
     .student-head { min-height: 32px; color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
     .student-badge { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 12px; background: #eef2f6; color: #475569; }
@@ -287,6 +289,7 @@
               <option value="recent">Cadastro mais recente</option>
               <option value="name">Nome</option>
               <option value="expiry">Vencimento</option>
+              <option value="status">Situação</option>
             </select>
           </div>
         </div>
@@ -361,7 +364,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="supabase-config.js"></script>
-  <script src="admin-supabase.js?v=20261225"></script>
+  <script src="admin-supabase.js?v=20261225b"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       navigator.serviceWorker.register("admin-sw.js", { scope: "./admin-supabase.html" }).catch(() => {});

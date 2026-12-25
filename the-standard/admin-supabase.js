@@ -617,7 +617,7 @@ function renderStudents() {
 
   list.innerHTML = `
     <div class="student-line student-head">
-      <span>Aluno</span><span>E-mail</span><span>Plano</span><span>Vence em</span><span>Faltam</span><span>Situação</span>
+      ${sortHeader("Aluno", "name")}<span>E-mail</span><span>Plano</span>${sortHeader("Vence em", "expiry")}${sortHeader("Faltam", "expiry")}${sortHeader("Situação", "status")}
     </div>
     ${visible.map(renderStudentRow).join("")}
   `;
@@ -626,6 +626,15 @@ function renderStudents() {
     `${first + 1}–${first + visible.length} de ${students.length} · página ${state.studentPage} de ${pages}`;
   document.querySelector("#studentPrevPage").disabled = state.studentPage === 1;
   document.querySelector("#studentNextPage").disabled = state.studentPage === pages;
+
+  list.querySelectorAll("[data-sort]").forEach(button => {
+    button.addEventListener("click", () => {
+      state.studentSort = button.dataset.sort;
+      state.studentPage = 1;
+      document.querySelector("#studentSort").value = state.studentSort;
+      renderStudents();
+    });
+  });
 
   list.querySelectorAll("[data-open-student]").forEach(button => {
     button.addEventListener("click", () => {
@@ -701,11 +710,27 @@ function sortStudents(students) {
   if (state.studentSort === "name") {
     return [...students].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
   }
-  if (state.studentSort === "expiry") {
-    const expiry = student => (getManualMembership(student.id) || getActiveMembership(student.id))?.validUntil || "9999";
-    return [...students].sort((a, b) => String(expiry(a)).localeCompare(String(expiry(b))));
+  if (state.studentSort === "expiry" || state.studentSort === "status") {
+    const byStatus = state.studentSort === "status";
+    const key = student => {
+      const membership = getManualMembership(student.id) || getActiveMembership(student.id);
+      const days = membership?.validUntil ? getDaysFromToday(membership.validUntil) : null;
+      if (days === null) return [3, 0];
+      if (days < 0) return [2, -days];
+      return [byStatus && days <= 3 ? 1 : 0, days];
+    };
+    return students
+      .map(student => ({ student, key: key(student) }))
+      .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] ||
+        String(a.student.name).localeCompare(String(b.student.name), "pt-BR"))
+      .map(item => item.student);
   }
   return students;
+}
+
+function sortHeader(label, sort) {
+  const active = state.studentSort === sort;
+  return `<button type="button" class="student-sort-head${active ? " is-active" : ""}" data-sort="${sort}">${label}${active ? " ↓" : ""}</button>`;
 }
 
 async function fetchAllRows(buildQuery) {
