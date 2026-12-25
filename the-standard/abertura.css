@@ -1,0 +1,72 @@
+/* Papel quadriculado e flange no fundo da plataforma */
+body { background: transparent; }
+body::before { display: none; }
+body::after {
+  background:
+    url("assets/blueprint-flange.svg") right -300px top -130px / 900px 900px no-repeat,
+    url("assets/blueprint-grade.svg") 0 0 / 80px 80px,
+    #f4f7fb;
+}
+@media (max-width: 860px) {
+  body::after { background-size: 520px 520px, 80px 80px, auto; background-position: right -200px top -70px, 0 0, 0 0; }
+}
+
+/* Cena 3D */
+.ab-cena { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #f4f7fb; transition: opacity .6s; }
+.ab-cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ab-notas { pointer-events: none; }
+.ab-fundo { transition: transform 1.9s cubic-bezier(.5, 0, .2, 1), opacity 2.4s; }
+.ab-frente { z-index: 2147483000; }
+.ab-some { opacity: 0; pointer-events: none; }
+.ab-fim { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
+.ab-fim.ligado { opacity: 1; }
+.ab-fim img { position: absolute; left: 50%; height: auto; }
+.ab-sim { top: 42%; transform: translate(-50%, -50%); }
+.ab-marca { width: min(330px, 70vw); transform: translateX(-50%); }
+.ab-saindo { opacity: 0 !important; transition: opacity .7s; }
+
+/* Acesso */
+.login-screen, .login-panel, .login-panel button, .login-panel input { font-family: Jost, "Century Gothic", "Calibri Light", Calibri, sans-serif; }
+.login-screen { min-height: 100vh; padding: 24px max(4.5vw, 34px); background: none; }
+.login-screen::before { display: none; }
+.login-lead { position: fixed; left: 44px; top: 36px; width: 214px; height: auto; }
+.login-panel {
+  width: min(372px, 100%); padding: 0; overflow: visible;
+  background: rgba(255, 255, 255, .95); border: 1.5px solid #1e4c8b; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  transition: opacity .7s, transform .9s cubic-bezier(.6, 0, .2, 1);
+}
+.login-panel.ab-espera { opacity: 0; visibility: hidden; transform: translateX(110px); }
+.login-panel::before, .login-panel::after { content: ""; position: absolute; z-index: 0; background: rgba(30, 76, 139, .38); pointer-events: none; }
+.login-panel::before { inset: auto; left: -26px; right: -26px; top: -1.5px; height: 1px; }
+.login-panel::after { top: -26px; bottom: -26px; left: -1.5px; width: 1px; }
+.login-corpo { padding: 28px 30px 24px; }
+.login-panel h1 { max-width: none; margin: 0 0 8px; color: #16263d; font-family: inherit; font-size: 33px; font-weight: 300; line-height: 1.08; letter-spacing: 0; }
+.login-panel .muted { max-width: none; margin: 0; color: #4d6282; font-size: 16px; }
+.login-corpo:has(#otpForm[style*="grid"]) > .muted { display: none; }
+.login-form { gap: 14px; margin: 20px 0 0; }
+.login-panel label, .otp-fieldset legend { color: #16263d; font-size: 15px; }
+.login-panel input, .login-panel input:focus { color: #16263d; background: #fff; border: 1px solid #7f98bb; border-radius: 0; box-shadow: none; font-size: 17px; }
+.login-panel input:focus-visible { border-color: #1e4c8b; outline: 3px solid rgba(30, 76, 139, .34); outline-offset: 1px; }
+.login-panel input:-webkit-autofill, .login-panel input:-webkit-autofill:hover, .login-panel input:-webkit-autofill:focus { -webkit-text-fill-color: #16263d; box-shadow: 0 0 0 1000px #fff inset; }
+.login-panel .otp-box { min-height: 0; font-size: 22px; font-weight: 400; }
+.login-panel .primary-button, .login-panel .primary-button:hover { min-height: 48px; border: 0; border-radius: 0; background: #1e4c8b; box-shadow: none; font-size: 17px; font-weight: 500; transform: none; }
+.login-panel .primary-button:hover { background: #163a6c; }
+.login-panel .text-link { justify-self: start; padding: 4px 0; border: 0; background: none; color: #1e4c8b; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+.login-panel .login-status { margin: 16px 0 0; padding: 10px 12px; border: 1px solid rgba(30, 76, 139, .4); border-radius: 0; background: #edf3fb; color: #16385f; font-size: 15px; }
+.login-panel .login-status.is-error { border-color: rgba(140, 31, 43, .45); background: #fcf0f1; color: #8c1f2b; }
+.login-carimbo { display: grid; grid-template-columns: 1.2fr 1.2fr .7fr; margin: 0; border-top: 1.5px solid #1e4c8b; }
+.login-carimbo div { padding: 8px 10px 9px; border-left: 1px solid rgba(30, 76, 139, .38); }
+.login-carimbo div:first-child { border-left: 0; }
+.login-carimbo dt { color: #4d6282; text-transform: none; letter-spacing: 0; font: 400 11.5px/1.3 "IBM Plex Mono", Consolas, monospace; }
+.login-carimbo dd { margin: 0; color: #16263d; font-size: 15px; line-height: 1.3; }
+@media (max-width: 860px) {
+  .login-screen { align-items: end; justify-items: center; min-height: 100vh; min-height: 100dvh; padding: 14px 16px; }
+  .login-lead { left: 22px; top: 22px; width: 168px; }
+  .login-panel.ab-espera { transform: translateY(90px); }
+  .login-panel::before, .login-panel::after { display: none; }
+  .login-corpo { padding: 18px 20px; }
+  .login-panel h1 { font-size: 26px; margin-bottom: 4px; }
+  .login-form { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-cena, .ab-cena *, .login-panel { transition: none !important; } }

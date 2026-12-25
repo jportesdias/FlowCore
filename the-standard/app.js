@@ -181,6 +181,7 @@ function renderLogin(message = "", isError = false) {
     pendingOtpEmail = "";
     renderLogin();
   });
+  window.Abertura?.mostrar(document.querySelector(".login-panel"), Boolean(message));
 }
 
 async function requestLoginCode(event) {
@@ -212,6 +213,7 @@ async function requestLoginCode(event) {
     document.querySelector("#loginForm").style.display = "none";
     document.querySelector("#otpForm").style.display = "grid";
     document.querySelector(".otp-box")?.focus();
+    window.Abertura?.codigoEnviado();
     setLoginStatus("Codigo enviado. Verifique seu e-mail.");
 }
 
@@ -222,6 +224,7 @@ function bindOtpInputs() {
 
     const syncToken = () => {
       hidden.value = boxes.map(input => input.value).join("");
+      if (hidden.value.length === boxes.length) document.querySelector("#otpForm")?.requestSubmit();
     };
 
     boxes.forEach((input, index) => {
@@ -250,8 +253,11 @@ function bindOtpInputs() {
     });
 }
 
+let verificandoCodigo = false;
+
 async function verifyLoginCode(event) {
     event.preventDefault();
+    if (verificandoCodigo) return;
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     const token = String(data.token || "").replace(/\D/g, "");
 
@@ -265,6 +271,7 @@ async function verifyLoginCode(event) {
       return;
     }
 
+    verificandoCodigo = true;
     setLoginStatus("Validando codigo...");
     try {
       const { error } = await client.auth.verifyOtp({
@@ -276,15 +283,23 @@ async function verifyLoginCode(event) {
       if (error) {
         console.error("Erro ao validar codigo OTP:", error);
         setLoginStatus(getAuthErrorMessage(error, "Codigo invalido ou expirado."), true);
+        document.querySelectorAll(".otp-box").forEach(input => { input.value = ""; });
+        document.querySelector("#otpToken").value = "";
+        document.querySelector(".otp-box")?.focus();
         return;
       }
     } catch (error) {
       console.error("Falha inesperada ao validar codigo OTP:", error);
       setLoginStatus(getAuthErrorMessage(error, "Erro de comunicacao ao validar o codigo."), true);
       return;
+    } finally {
+      verificandoCodigo = false;
     }
 
-    await openStudentSession();
+    setLoginStatus("");
+    const sessao = openStudentSession();
+    if (window.Abertura) await window.Abertura.concluir(sessao);
+    else await sessao;
 }
 
 const aiTermAcceptedPrefix = "flowcore-ai-term-accepted";
