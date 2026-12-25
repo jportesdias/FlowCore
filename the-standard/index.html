@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;1,400&family=Jost:wght@300;400;500&display=swap" />
   <link rel="stylesheet" href="styles.css?v=20261224" />
   <link rel="stylesheet" href="abertura.css?v=20261225" />
+  <link rel="stylesheet" href="menu.css?v=20261225" />
   <link rel="preconnect" href="https://aygqljoobkjccipsqebi.supabase.co" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 </head>
@@ -32,28 +33,33 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navegação principal">
       <a class="brand" href="../cursos.html" target="_blank" rel="noopener" aria-label="FlowCore Academy">
-        <img src="assets/logo-academy-preta.png" alt="FlowCore Academy" />
+        <img src="assets/logo-the-standard-preta.png" alt="The Standard by FlowCore Academy" />
       </a>
       <nav class="nav-stack">
-        <a href="#dashboard" data-nav="dashboard"><span>Meu Painel</span></a>
-        <a href="#notificacoes" data-nav="notificacoes"><span>Notificações</span><b class="nav-badge" id="notificationBadge" hidden>0</b></a>
-        <a href="#video-institucional" data-nav="video-institucional"><span>V&iacute;deo institucional</span></a>
-        <a href="#biblioteca" data-nav="biblioteca"><span>Biblioteca FlowCore</span></a>
-        <a href="#especialista" data-nav="especialista"><span>Meu Especialista</span></a>
+        <p class="nav-title">Aprender</p>
+        <a href="#dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z"/></svg><span>Meu Painel</span></a>
+        <a href="#video-institucional" data-nav="video-institucional"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg><span>V&iacute;deo institucional</span></a>
+        <a href="#biblioteca" data-nav="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 1 15-4 1z"/></svg><span>Biblioteca FlowCore</span></a>
+        <a href="#especialista" data-nav="especialista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-6 5z"/></svg><span>Meu Especialista</span></a>
         <div class="nav-group">
-          <a href="#flowcore-tools" data-nav="flowcore-tools"><span>FlowCore Tools</span></a>
+          <a href="#flowcore-tools" data-nav="flowcore-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-4M12 3v3M3 12h3M18 12h3"/></svg><span>FlowCore Tools</span></a>
           <div class="nav-sub-list">
             <a class="nav-sub" href="#flowcore-tools/meter-calibration-calculator" data-nav-sub="meter-calibration-calculator">Meter Calibration Calculator</a>
             <a class="nav-sub" href="#flowcore-tools/intelligent-calculator" data-nav-sub="intelligent-calculator">Intelligent calculator</a>
           </div>
         </div>
-        <a href="#financeiro" data-nav="financeiro"><span>Financeiro</span></a>
-        <a href="#comprar" data-nav="comprar"><span>Planos e cursos</span></a>
-        <a href="#perfil" data-nav="perfil"><span>Perfil</span></a>
-        <a href="#creditos" data-nav="creditos"><span>Meus Créditos</span></a>
+        <p class="nav-title">Minha conta</p>
+        <a href="#notificacoes" data-nav="notificacoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V10a6 6 0 0112 0v7M4 17h16M10 21h4"/></svg><span>Notificações</span><b class="nav-badge" id="notificationBadge" hidden>0</b></a>
+        <a href="#financeiro" data-nav="financeiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>Financeiro</span></a>
+        <a href="#comprar" data-nav="comprar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span>Planos e cursos</span></a>
+        <a href="#creditos" data-nav="creditos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l1.6 3.4 3.4.4-2.6 2.4.8 3.6-3.2-1.9-3.2 1.9.8-3.6L7 10.8l3.4-.4z"/></svg><span>Meus Créditos</span></a>
+        <a href="#perfil" data-nav="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg><span>Perfil</span></a>
       </nav>
       <button class="ghost-button" type="button" id="logoutButton">Sair</button>
-      <p class="app-version">The Standard v2.2.0</p>
+      <dl class="nav-stamp">
+        <div><dt>Technical</dt><dd>Performance</dd></div>
+        <div><dt>Version</dt><dd>2.2.0</dd></div>
+      </dl>
     </aside>
 
     <main class="main-stage" id="app" tabindex="-1"></main>
@@ -106,7 +112,7 @@
   <script src="mock-data.js"></script>
   <script src="modelos-3d.js?v=20261224b"></script>
   <script src="abertura.js?v=20261225"></script>
-  <script src="app.js?v=20261225"></script>
+  <script src="app.js?v=20261225b"></script>
   <script src="aulas-tracking.js"></script>
 </body>
 </html>

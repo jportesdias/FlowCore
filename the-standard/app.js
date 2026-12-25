@@ -1159,8 +1159,8 @@ function updateInstructorNav() {
   const link = document.createElement("a");
   link.href = "#instrutor";
   link.dataset.nav = "instrutor";
-  link.innerHTML = "<span>Área do instrutor</span>";
-  sidebar.querySelector('[data-nav="dashboard"]').after(link);
+  link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v5M8 21h8"/></svg><span>Área do instrutor</span>';
+  sidebar.querySelector(".nav-group").after(link);
   const view = (window.location.hash.replace("#", "") || "dashboard").split("/")[0];
   if (view === "perfil" || view === "instrutor") renderRoute();
 }
