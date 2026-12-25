@@ -38,7 +38,9 @@ body::after {
 .login-screen, .login-panel, .login-panel button, .login-panel input { font-family: Jost, "Century Gothic", "Calibri Light", Calibri, sans-serif; }
 .login-screen { min-height: 100vh; padding: 24px max(4.5vw, 34px); background: none; }
 .login-screen::before { display: none; }
-.login-lead { position: fixed; left: 44px; top: 36px; width: 214px; height: auto; }
+.login-lead { position: fixed; z-index: 2; left: 44px; top: 36px; width: 214px; height: auto; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.login-lead.ab-topo { opacity: 1; transition: none; }
+.login-marca { display: block; width: 214px; height: auto; margin: 0 0 24px; }
 .login-panel {
   width: min(372px, 100%); padding: 0; overflow: visible;
   background: rgba(255, 255, 255, .95); border: 1.5px solid #1e4c8b; border-radius: 0; box-shadow: none;
@@ -72,6 +74,7 @@ body::after {
 @media (max-width: 860px) {
   .login-screen { align-items: end; justify-items: center; min-height: 100vh; min-height: 100dvh; padding: 14px 16px; }
   .login-lead { left: 22px; top: 22px; width: 168px; }
+  .login-marca { width: 168px; margin-bottom: 14px; }
   .login-panel.ab-espera { transform: translateY(90px); }
   .login-panel::before, .login-panel::after { display: none; }
   .login-corpo { padding: 18px 20px; }
