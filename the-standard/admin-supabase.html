@@ -67,7 +67,7 @@
     .student-list { display: grid; gap: 6px; }
     .student-item { border: 1px solid rgba(31, 63, 104, 0.1); border-radius: 8px; background: #fff; }
     .student-item.is-open { border-color: rgba(229, 91, 19, 0.5); background: #fff7ed; }
-    .student-line { width: 100%; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.8fr) minmax(0, 0.8fr) 100px 130px; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
+    .student-line { width: 100%; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.8fr) minmax(0, 0.8fr) 100px 80px 130px; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
     button.student-line { cursor: pointer; }
     .student-line strong { color: var(--text-heading); }
     .student-head { min-height: 32px; color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
@@ -361,7 +361,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="supabase-config.js"></script>
-  <script src="admin-supabase.js"></script>
+  <script src="admin-supabase.js?v=20261225"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       navigator.serviceWorker.register("admin-sw.js", { scope: "./admin-supabase.html" }).catch(() => {});

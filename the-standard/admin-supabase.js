@@ -617,7 +617,7 @@ function renderStudents() {
 
   list.innerHTML = `
     <div class="student-line student-head">
-      <span>Aluno</span><span>E-mail</span><span>Plano</span><span>Vence em</span><span>Situação</span>
+      <span>Aluno</span><span>E-mail</span><span>Plano</span><span>Vence em</span><span>Faltam</span><span>Situação</span>
     </div>
     ${visible.map(renderStudentRow).join("")}
   `;
@@ -665,6 +665,7 @@ function renderStudentRow(student) {
         <span class="student-email">${escapeHtml(student.email)}</span>
         <span>${membership ? escapeHtml(planName(membership.planCode)) : "—"}</span>
         <span>${membership?.validUntil ? formatDate(membership.validUntil) : "—"}</span>
+        <span>${getRemainingLabel(membership)}</span>
         <span><b class="student-badge ${status.style}">${status.label}</b></span>
       </button>
       ${open ? `
@@ -679,6 +680,12 @@ function renderStudentRow(student) {
       ` : ""}
     </article>
   `;
+}
+
+function getRemainingLabel(membership) {
+  const days = membership?.validUntil ? getDaysFromToday(membership.validUntil) : null;
+  if (days === null || days < 0) return "—";
+  return `${days} dia${days === 1 ? "" : "s"}`;
 }
 
 function getStudentStatus(membership) {
