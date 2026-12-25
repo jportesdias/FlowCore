@@ -1,0 +1,11 @@
+.main-stage:has(> .video-station .video-main-frame) { display: flex; flex-direction: column; gap: 16px; }
+.main-stage:has(> .video-station .video-main-frame) > * { margin: 0; order: 5; }
+.main-stage > .video-station:has(.video-main-frame),
+.main-stage > .video-station > .video-main { display: contents; }
+.main-stage .video-station .video-main-frame { order: 1; position: sticky; top: 0; z-index: 30; flex: 0 0 auto; width: calc(100% + 32px); margin: -24px -16px 0; border-radius: 0; box-shadow: 0 6px 18px rgba(7, 17, 33, .25); }
+.main-stage .video-station .video-main-copy { order: 2; }
+.main-stage .video-station .video-playlist { order: 3; }
+.main-stage:has(> .video-station .video-main-frame) > .course-hero { order: 4; grid-template-columns: minmax(0, 1fr); padding: 18px; }
+.main-stage:has(> .video-station .video-main-frame) > .course-hero img { display: none; }
+.main-stage:has(> .video-station .video-main-frame) > .course-hero h1 { font-size: 1.7rem; }
+.main-stage .video-station .video-playlist-list { max-height: none; }
