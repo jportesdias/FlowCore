@@ -7,7 +7,7 @@ const client = window.supabase?.createClient(FLOWCORE_SUPABASE_URL, FLOWCORE_SUP
 const institutionalVideoSeenPrefix = "flowcore-institutional-video-seen";
 const institutionalVideoUrl = "https://player-vz-b9ef5310-065.tv.pandavideo.com.br/embed/?v=66c1df47-f33e-42bd-978d-b38c0e60b7eb";
 const renewalOfferSeenPrefix = "flowcore-renewal-offer-seen";
-const renewalOfferPaymentUrl = "https://payment-link-v3.pagar.me/pl_jQXmpP2VJad94ant5eUqGO0vlo1yG843";
+const renewalOfferPaymentUrl = "https://wa.me/5524998788760";
 const materialCompletionPrefix = "flowcore-material-completion";
 let pendingOtpEmail = "";
 
@@ -33,7 +33,7 @@ const defaultMembershipPlans = [
     name: "Plano Trimestral",
     description: "Acesso por 3 meses aos cursos incluídos no plano e IA proprietária limitada a 10 usos por ciclo mensal.",
     billing_mode: "one_time",
-    amount: 119.90,
+    amount: 149.70,
     currency: "BRL",
     interval_name: null,
     interval_count: null,
@@ -4716,10 +4716,10 @@ function showRenewalOfferOnce() {
       <p id="renewalOfferDescription">Renove agora e mantenha seu acesso aos conteúdos da FlowCore Academy por mais 3 meses.</p>
       <div class="renewal-offer-price">
         <span>3 meses de acesso por</span>
-        <strong>R$ 119,90</strong>
-        <small>Pagamento em até 12x no cartão</small>
+        <strong>R$ 149,70</strong>
+        <small>R$ 49,90 por mês</small>
       </div>
-      <a class="primary-button renewal-offer-cta" href="${renewalOfferPaymentUrl}" target="_blank" rel="noopener noreferrer">Garantir mais 3 meses</a>
+      <a class="primary-button renewal-offer-cta" href="${renewalOfferPaymentUrl}" target="_blank" rel="noopener noreferrer">Renovar pelo WhatsApp</a>
       <button class="renewal-offer-later" type="button">Agora não</button>
     </section>
   `;
