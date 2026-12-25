@@ -94,7 +94,7 @@ function prover(){
  K.N.n='Poppet valve';
  const pop=new THREE.Group();pis.add(pop);const cone=new THREE.CylinderGeometry(.8,.62,.13,40);cone.rotateZ(-PI/2);add(cone,'blue',null,pop);
  K.N.n='Piston shaft';
- add(rod(.075,-5.1,0),'steel',null,pis);
+ add(rod(.075,-5.02,.08),'steel',null,pop);
  K.N.n='Drive housing';
  /* acionamento */
  const bx=-4.35;
@@ -133,17 +133,24 @@ function prover(){
  const fl=stream(K,small?70:130);
  const tag=[['Drive system',[-5.55,.4,.62],1],['Optical detectors',[-2.8,.95,-.1],1],['Poppet valve',()=>[pis.position.x+pop.position.x,.55,.3],1],['Cylinder',[3.1,1.2,-.1],1],['Local interface',[5.75,2.1,-.2],1],
   ['Gearmotor',[-4.05,-1.2,.8],-1],['Inlet',[-1.15,-.5,2.12],-1],['Piston',()=>[pis.position.x,-.6,.75],-1],['Outlet',[3.72,-.5,2.12],-1],['Junction boxes',[5.7,-1.2,.97],-1]];
- const dim=[[[.3,1.2,.0],[2.3,1.2,.0],[0,.62,0],'base volume']];
- let x=.2,v=0;
+ const dim=[[[.25,1.2,.0],[2.25,1.2,.0],[0,.62,0],'base volume']];
+ const X0=-.1,XB=2.55,X1=2.89;let x=X1,v=0,gap=.42,tr=0;
  return{...K,tag,dim,yaw:.36,name:'Compact prover',get fase(){return v},get pos(){return cl((x+.1)/2.95)},open(k,dt,on){
    lid.position.set(0,k*.6+k*k*7.4,k*.8);lid.visible=k<.99;cov.position.set(-k*k*7,0,k*.5);cov.visible=k<.99;
-   const X0=-.1,X1=2.85;
-   if(K.N.manual!==null){x=mix(X0,X1,K.N.manual);v=1}
-   else if(on){if(!v)v=1;x+=dt*(v>0?.78:-1.5);if(x>X1){x=X1;v=-1}if(x<X0){x=X0;v=1}}
-   pis.position.x=x;const w=v<0?-.42:-.08;pop.position.x+=(w-pop.position.x)*cl(dt*9);
-   const e=x-5.1;flag.position.x=e+.05;car.position.x=v<0?e:mix(car.position.x||-5,-5.2,cl(dt*.8));
-   gs.forEach(q=>q.rotation.z+=dt*(on?(v<0?2.7:.5):0));
-   det.forEach((l,i)=>{l.material.emissiveIntensity=v>0&&Math.abs(flag.position.x-[-4.8,-2.8][i])<.16?3:.1});
+   if(K.N.manual!==null){x=mix(X0,X1,K.N.manual);v=K.N.fase??(x>XB?4:3);gap=K.N.gap??Math.max(.08,.08+x-XB)}
+   else if(on){
+    if(v===0){tr+=dt;if(tr>1.3){v=1;tr=0}}
+    else if(v===1){x-=1.5*dt;if(x<=X0){x=X0;v=2;tr=0}}
+    else if(v===2){tr+=dt;gap=mix(.42,.08,cl(tr/.4));if(tr>=.4)v=3}
+    else{x+=.78*dt;if(x>=X1){x=X1;v=0;tr=0}else v=x>XB?4:3;gap=Math.max(.08,.08+x-XB)}
+   }
+   pis.position.x=x;pop.position.x=-gap;
+   const e=x-gap+.08-5.1;flag.position.x=e+.05;
+   const cx=v<=1?e:v===2?-5.5:mix(-5.5,-2.6,cl((x-X0)/(XB-X0))),cy=v===3||v===2?-.58:.35;
+   car.position.x=v<=1?cx:car.position.x+(cx-car.position.x)*cl(dt*12);car.position.y+=(cy-car.position.y)*cl(dt*10);
+   gs.forEach(q=>q.rotation.z+=dt*(on?(v===1?2.7:v===3?1.4:0):0));
+   det.forEach((l,i)=>{l.material.emissiveIntensity=v>=3&&Math.abs(flag.position.x-[-4.8,-2.8][i])<(K.N.tol||.16)?3:.1});
+   tag[tag.findIndex(t=>t[0].startsWith('Piston'))][0]=v===0?'Piston (park position)':'Piston';
    fl.m.opacity=.9*k;fl.l.visible=k>.02&&!K.N.iso;
    fl.s.forEach((p,i)=>{if(on)p.u=(p.u+dt*.78/8.6)%1;const at=u=>{const s=u*8.6,r=p.r;
      if(s<1.6){const q=s/1.6;return[-1.15+Math.cos(p.a)*r*.4*(1-q)+q*q*.45,Math.sin(p.a)*r*mix(.4,.94,q),mix(2.5,Math.cos(p.a)*r*.94,q)]}
