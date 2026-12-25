@@ -20,6 +20,11 @@
     .filters select { min-height: 42px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-soft); }
     .panel h2 { margin: 0 0 12px; font-size: 18px; }
+    .trophy { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-radius: 12px; border-bottom: 5px solid var(--logo-orange-dark); background: #061020; color: #fff; box-shadow: var(--shadow-soft); }
+    .trophy-icon { font-size: 54px; line-height: 1; }
+    .trophy div { display: grid; gap: 4px; }
+    .trophy strong { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; }
+    .trophy span, .trophy small { color: rgba(255,255,255,.75); }
     .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .hour-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
     .hour-card strong { font-size: 22px; color: var(--cobalt); }
@@ -60,6 +65,14 @@
     <div id="status" class="status" role="status">Carregando...</div>
     <div id="content" hidden>
       <div class="report" style="padding:0;width:100%">
+        <section class="trophy">
+          <span class="trophy-icon" aria-hidden="true">🏆</span>
+          <div>
+            <span>Total de horas gravadas na plataforma</span>
+            <strong id="totalHours">—</strong>
+            <small id="totalLessons"></small>
+          </div>
+        </section>
         <section class="panel filters">
           <label>Curso<select id="courseFilter"></select></label>
           <label>Aluno<select id="studentFilter"></select></label>
@@ -76,6 +89,6 @@
   <div id="meter" aria-hidden="true" style="position:fixed;left:-9999px;top:0"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="admin-aulas.js"></script>
+  <script src="admin-aulas.js?v=20261225"></script>
 </body>
 </html>

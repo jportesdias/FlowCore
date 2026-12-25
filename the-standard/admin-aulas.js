@@ -103,6 +103,7 @@ function fillFilters() {
 }
 
 function render() {
+  renderTotal();
   renderHours();
   const courseId = courseFilter.value;
   const studentId = studentFilter.value;
@@ -111,6 +112,15 @@ function render() {
   if (studentId) result.innerHTML = studentView(studentId, courseId);
   else if (courseId) result.innerHTML = listView(`Alunos do curso`, courseId);
   else result.innerHTML = listView("Ranking: quem mais assistiu", "");
+}
+
+function renderTotal() {
+  const measured = data.lessons.filter(lesson => data.durations.has(lesson.id));
+  const total = measured.reduce((sum, lesson) => sum + data.durations.get(lesson.id), 0);
+  const pending = data.lessons.length - measured.length;
+  document.querySelector("#totalHours").textContent = measured.length ? formatTime(total) : "—";
+  document.querySelector("#totalLessons").textContent =
+    `${data.lessons.length} aula(s)${pending ? ` · ${pending} sem duração medida` : ""}`;
 }
 
 function renderHours() {
