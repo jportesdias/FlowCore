@@ -20,8 +20,8 @@
   --max: 1440px;
   --logo-orange-light: #ff8a1c;
   --logo-orange-dark: #d95f12;
-  --login-wallpaper: url("assets/wallpaper_flowcore_claro.png");
-  --inside-wallpaper: url("assets/wallpaper_flowcore_into.png");
+  --login-wallpaper: url("assets/wallpaper_flowcore_claro.webp");
+  --inside-wallpaper: url("assets/wallpaper_flowcore_into.webp");
 }
 
 * {
@@ -42,9 +42,19 @@ body {
     linear-gradient(90deg, rgba(244, 247, 250, 0.82), rgba(255, 255, 255, 0.66)),
     radial-gradient(circle at 12% 0%, rgba(30, 76, 139, 0.12), transparent 30%),
     radial-gradient(circle at 88% 12%, rgba(184, 150, 86, 0.16), transparent 28%),
-    var(--inside-wallpaper) center top / cover fixed no-repeat,
     linear-gradient(135deg, var(--canvas) 0%, #FFFFFF 48%, var(--canvas-warm) 100%);
   letter-spacing: 0;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(244, 247, 250, 0.82), rgba(255, 255, 255, 0.66)),
+    var(--inside-wallpaper) center top / cover no-repeat;
 }
 
 body::before {
@@ -91,10 +101,9 @@ textarea {
   flex-direction: column;
   gap: 28px;
   padding: 28px 18px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.95);
   border-right: 1px solid var(--line);
   box-shadow: 10px 0 34px rgba(32, 38, 51, 0.06);
-  backdrop-filter: blur(18px);
 }
 
 .sidebar.is-hidden {

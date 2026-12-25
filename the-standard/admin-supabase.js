@@ -169,12 +169,13 @@ async function openAdmin() {
 
   try {
     await loadRemoteState();
-    await loadCrmLeads();
-    await ensureDefaultCourses();
-    await loadRemoteState();
+    if (defaultCourses.some(course => !state.courses.some(item => item.id === course.id))) {
+      await ensureDefaultCourses();
+      await loadRemoteState();
+    }
     render();
-    await loadAdminNotificationHistory();
     setStatus("Conectado ao Supabase. Liberações feitas aqui gravam no banco.");
+    await Promise.all([loadCrmLeads(), loadAdminNotificationHistory()]);
   } catch (error) {
     setStatus(error.message || "Erro ao carregar dados administrativos.", true);
   }

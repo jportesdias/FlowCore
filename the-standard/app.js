@@ -351,7 +351,6 @@ async function openStudentSession() {
   try {
     // Só o essencial antes de desenhar a tela: dados do aluno e a situação do tour.
     await loadStudentState();
-    await loadTourStatus().catch(() => {});
 
     state.isAuthenticated = true;
     sidebar.classList.remove("is-hidden");
@@ -407,6 +406,12 @@ async function loadStudentState() {
 
   if (studentError) throw new Error(studentError.message);
   if (!student) throw new Error("Este login ainda nao possui perfil de aluno.");
+
+  const extras = Promise.all([
+    loadCommerceCatalog(),
+    loadMembershipState(student.id),
+    loadTourStatus(student.id).catch(() => {})
+  ]);
 
   const { data: accessRows, error: accessError } = await client
     .from("course_access")
@@ -487,10 +492,7 @@ async function loadStudentState() {
     }))
   };
 
-  await Promise.all([
-    loadCommerceCatalog(),
-    loadMembershipState(student.id)
-  ]);
+  await extras;
 }
 
 async function loadCommerceCatalog() {
@@ -4913,13 +4915,13 @@ function compareVersions(a, b) {
   return 0;
 }
 
-async function loadTourStatus() {
+async function loadTourStatus(studentId) {
   state.tourVersionSeen = null;
   state.tourSeen = false;
-  if (!state.aluno?.id) return;
+  if (!studentId) return;
   const { data, error } = await client.from("student_tours")
     .select("tour_version")
-    .eq("student_id", state.aluno.id)
+    .eq("student_id", studentId)
     .maybeSingle();
   if (error) return;
   state.tourVersionSeen = data?.tour_version || null;
