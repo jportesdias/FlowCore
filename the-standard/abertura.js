@@ -58,7 +58,7 @@ function layout(){
  W=innerWidth;H=innerHeight;small=W<=860;const d=Math.min(devicePixelRatio||1,small?1.75:2);
  const r=panel?panel.getBoundingClientRect():{width:372,height:330};
  aB={x:small?6:34,y:small?66:34,w:W-(small?12:68),h:H-(small?80:68)};
- area=aN=small?{x:12,y:66,w:W-24,h:Math.max(150,H-r.height-88)}:{x:34,y:34,w:W-Math.max(W*.045,34)-r.width-34-44,h:H-68};
+ area=aN=small?{x:12,y:16,w:W-24,h:Math.max(150,H-r.height-38)}:{x:34,y:34,w:W-Math.max(W*.045,34)-r.width-34-44,h:H-68};
  ov.width=W*d;ov.height=H*d;o.setTransform(d,0,0,d,0,0);drawSheet();
  uN=Math.min(aN.w/13.9,aN.h/(small?6.4:7.6));uB=Math.max(uN,Math.min(aB.w/(small?12.9:13.6),aB.h/6.9));stage();
  if(ren){ren.setPixelRatio(d);ren.setSize(W,H,false);uRes.value.set(W,H);cam.aspect=W/H}
@@ -68,7 +68,7 @@ function stage(){const k=st.p*st.p*(3-2*st.p);area={x:mix(aB.x,aN.x,k),y:mix(aB.
 const toCenter=(y,e)=>`translate(${W/2-aN.x-aN.w/2}px,${y-aN.y-aN.h/2}px)`+(e>1?` scale(${e})`:'');
 const symSize=()=>Math.min(W*.6,H*.4,340);
 function camera(c,dd){const cx=mix(area.x+area.w/2,W/2,c),cy=mix(area.y+area.h/2,H*.42,c);cam.position.set(0,0,dd);cam.lookAt(0,0,0);cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);cam.updateMatrixWorld()}
-function abrir(foco=true){if(st.in)return;st.in=true;panel?.classList.remove('ab-espera');back.style.transform='';
+function abrir(foco=true){if(st.in)return;st.in=true;lead?.classList.remove('ab-topo');panel?.classList.remove('ab-espera');back.style.transform='';
  if(foco&&!small)setTimeout(()=>{if(!st.done)panel?.querySelector('input[name=email]')?.focus({preventScroll:true})},950)}
 function frame(now){if(!vivo)return;raf=requestAnimationFrame(frame);const dt=Math.min(.08,(now-prev)/1000||.016);prev=now;step(dt)}
 function step(dt){
@@ -111,7 +111,7 @@ function concluir(){if(aoFim){const f=aoFim;aoFim=null;cancelAnimationFrame(raf)
 function poster(){abrir();st.p=1;stage();st.t=TI;for(let i=0;i<3;i++)step(.016);st.t=TI;st.dir=1}
 const digitos=()=>[...panel.querySelectorAll('.otp-box')].filter(d=>d.value).length;
 function ligar(p){
- panel=p;lead=document.querySelector('.login-lead');if(!st.in)p.classList.add('ab-espera');
+ panel=p;lead=document.querySelector('.login-lead');if(!st.in){p.classList.add('ab-espera');lead?.classList.add('ab-topo')}
  st.At=0;st.login=false;st.hold=0;
  const mail=p.querySelector('input[name=email]');
  mail.addEventListener('input',()=>{st.login=mail.value.length>0;st.At=Math.min(.3,mail.value.length*.02);if(!st.login)st.hold=0});
@@ -121,7 +121,7 @@ function encerrar(){
  /* a cena passa à frente, com uma cópia do painel que se apaga */
  return new Promise(ok=>{
   aoFim=ok;st.done=true;st.login=true;st.At=1;abrir(false);
-  for(const e of[panel,lead]){if(!e?.isConnected)continue;const r=e.getBoundingClientRect(),c=e.cloneNode(true),v=e.querySelectorAll('input');
+  for(const e of[panel]){if(!e?.isConnected)continue;const r=e.getBoundingClientRect(),c=e.cloneNode(true),v=e.querySelectorAll('input');
    c.querySelectorAll('input').forEach((x,i)=>{x.value=v[i].value;x.tabIndex=-1});c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.removeAttribute('id');
    c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;right:auto;bottom:auto;width:${r.width}px;transform:none;margin:0`;c.inert=true;cena.append(c);c.offsetWidth;c.classList.add('ab-saindo')}
   cena.classList.add('ab-frente');back.style.opacity=.4;back.style.transform=toCenter(H*.42,1);
@@ -151,7 +151,7 @@ window.Abertura={
   if(!window.FC3D||!panel)return;
   if(inst&&inst.st.done){inst.destruir();inst=null}
   if(inst)return inst.ligar(panel);
-  inst=criarCena(direto);inst.ligar(panel);inst.iniciar()}catch(e){console.error('Abertura:',e);inst?.destruir();inst=null;document.querySelectorAll('.ab-cena').forEach(x=>x.remove());panel.classList.remove('ab-espera')}},
+  inst=criarCena(direto);inst.ligar(panel);inst.iniciar()}catch(e){console.error('Abertura:',e);inst?.destruir();inst=null;document.querySelectorAll('.ab-cena').forEach(x=>x.remove());panel.classList.remove('ab-espera');document.querySelector('.login-lead')?.classList.remove('ab-topo')}},
  codigoEnviado(){inst?.enviado()},
  async concluir(tarefa){
   if(!inst)return tarefa;const i=inst;let fim;
