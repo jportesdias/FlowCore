@@ -171,6 +171,8 @@ async function boot() {
 
 function renderLogin(message = "", isError = false) {
   sidebar.classList.add("is-hidden");
+  state.instructor = null;
+  updateInstructorNav();
   const template = document.querySelector("#loginTemplate");
   app.replaceChildren(template.content.cloneNode(true));
   setLoginStatus(message, isError);
@@ -181,6 +183,7 @@ function renderLogin(message = "", isError = false) {
     pendingOtpEmail = "";
     renderLogin();
   });
+  window.Abertura?.mostrar(document.querySelector(".login-panel"), Boolean(message));
 }
 
 async function requestLoginCode(event) {
@@ -212,6 +215,7 @@ async function requestLoginCode(event) {
     document.querySelector("#loginForm").style.display = "none";
     document.querySelector("#otpForm").style.display = "grid";
     document.querySelector(".otp-box")?.focus();
+    window.Abertura?.codigoEnviado();
     setLoginStatus("Codigo enviado. Verifique seu e-mail.");
 }
 
@@ -222,6 +226,7 @@ function bindOtpInputs() {
 
     const syncToken = () => {
       hidden.value = boxes.map(input => input.value).join("");
+      if (hidden.value.length === boxes.length) document.querySelector("#otpForm")?.requestSubmit();
     };
 
     boxes.forEach((input, index) => {
@@ -250,8 +255,11 @@ function bindOtpInputs() {
     });
 }
 
+let verificandoCodigo = false;
+
 async function verifyLoginCode(event) {
     event.preventDefault();
+    if (verificandoCodigo) return;
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     const token = String(data.token || "").replace(/\D/g, "");
 
@@ -265,6 +273,7 @@ async function verifyLoginCode(event) {
       return;
     }
 
+    verificandoCodigo = true;
     setLoginStatus("Validando codigo...");
     try {
       const { error } = await client.auth.verifyOtp({
@@ -276,15 +285,23 @@ async function verifyLoginCode(event) {
       if (error) {
         console.error("Erro ao validar codigo OTP:", error);
         setLoginStatus(getAuthErrorMessage(error, "Codigo invalido ou expirado."), true);
+        document.querySelectorAll(".otp-box").forEach(input => { input.value = ""; });
+        document.querySelector("#otpToken").value = "";
+        document.querySelector(".otp-box")?.focus();
         return;
       }
     } catch (error) {
       console.error("Falha inesperada ao validar codigo OTP:", error);
       setLoginStatus(getAuthErrorMessage(error, "Erro de comunicacao ao validar o codigo."), true);
       return;
+    } finally {
+      verificandoCodigo = false;
     }
 
-    await openStudentSession();
+    setLoginStatus("");
+    const sessao = openStudentSession();
+    if (window.Abertura) await window.Abertura.concluir(sessao);
+    else await sessao;
 }
 
 const aiTermAcceptedPrefix = "flowcore-ai-term-accepted";
@@ -372,7 +389,8 @@ async function openStudentSession() {
       loadInstitutionalVideoStatus().catch(() => {}),
       loadAvatar().catch(() => {}),
       loadFocusData().catch(() => {}),
-      loadNotifications().catch(() => {})
+      loadNotifications().catch(() => {}),
+      loadInstructorAccess().catch(() => {})
     ]).then(() => {
       iniciarNotificacoes();
       iniciarRastreamento();
@@ -661,6 +679,7 @@ function renderRoute() {
 
   if (view === "curso" && id) renderCourse(id);
   else if (view === "app" && id) renderCourseApp(id);
+  else if (view === "instrutor") renderInstructorArea(id);
   else if (view === "biblioteca") renderLibrary();
   else if (view === "video-institucional") {
     renderInstitutionalVideoCleanPage();
@@ -1104,6 +1123,112 @@ async function fetchCourseAppHtml(appId) {
     throw Object.assign(new Error(message), { status: response.status });
   }
   return result.html;
+}
+
+// Área do instrutor (rota #instrutor/<id>). A Edge Function get-instructor-app decide quem é
+// instrutor e só entrega o HTML das aulas a esses perfis; o menu apenas reflete a resposta.
+async function callInstructorFunction(payload = {}) {
+  const { data } = await client.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Sessão expirada. Entre novamente.");
+  const response = await fetch(`${FLOWCORE_SUPABASE_URL}/functions/v1/get-instructor-app`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Não foi possível abrir a aula agora. Tente novamente em instantes.");
+  return result;
+}
+
+async function loadInstructorAccess() {
+  const alunoId = state.aluno?.id;
+  const result = await callInstructorFunction();
+  if (!state.aluno || state.aluno.id !== alunoId) return;
+  state.instructor = result.instructor ? { apps: result.apps || [] } : null;
+  updateInstructorNav();
+}
+
+function updateInstructorNav() {
+  const atual = sidebar.querySelector('[data-nav="instrutor"]');
+  if (!state.instructor) {
+    atual?.remove();
+    return;
+  }
+  if (atual) return;
+  const link = document.createElement("a");
+  link.href = "#instrutor";
+  link.dataset.nav = "instrutor";
+  link.innerHTML = "<span>Área do instrutor</span>";
+  sidebar.querySelector('[data-nav="dashboard"]').after(link);
+  const view = (window.location.hash.replace("#", "") || "dashboard").split("/")[0];
+  if (view === "perfil" || view === "instrutor") renderRoute();
+}
+
+async function renderInstructorArea(appId) {
+  if (!state.instructor) {
+    renderEmptyState();
+    return;
+  }
+
+  if (!appId) {
+    app.innerHTML = `
+      <section class="page-header">
+        <p class="eyebrow">Instrutor</p>
+        <h1>Área do instrutor</h1>
+      </section>
+      <section class="instructor-grid">
+        ${state.instructor.apps.map(item => `
+          <article class="info-panel">
+            <h2>${escapeHtml(item.titulo)}</h2>
+            <p>${escapeHtml(item.descricao)}</p>
+            <a class="primary-button" href="#instrutor/${escapeAttribute(item.id)}">Abrir aula</a>
+          </article>`).join("")}
+      </section>
+    `;
+    return;
+  }
+
+  const meta = state.instructor.apps.find(item => item.id === appId);
+  if (!meta) {
+    renderEmptyState();
+    return;
+  }
+
+  const route = window.location.hash;
+  app.innerHTML = `
+    <section class="course-app is-instructor">
+      <div class="course-app-bar">
+        <a class="text-link" href="#instrutor">Voltar para a área do instrutor</a>
+        <h1>${escapeHtml(meta.titulo)}</h1>
+      </div>
+      <div class="course-app-stage" id="courseAppStage">
+        <p class="course-app-status">Carregando a aula...</p>
+      </div>
+    </section>
+  `;
+  const stage = document.querySelector("#courseAppStage");
+  let html;
+  try {
+    html = (await callInstructorFunction({ app: appId })).html;
+    if (!html) throw new Error("Não foi possível abrir a aula agora. Tente novamente em instantes.");
+  } catch (error) {
+    if (window.location.hash === route && stage.isConnected) {
+      stage.innerHTML = `<p class="course-app-status is-error">${escapeHtml(error.message)}</p>`;
+    }
+    return;
+  }
+  if (window.location.hash !== route || !stage.isConnected) return;
+
+  // Sem allow-same-origin: a aula roda isolada e não enxerga a sessão do The-Standard.
+  const frame = document.createElement("iframe");
+  frame.title = meta.titulo;
+  frame.className = "course-app-frame";
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.setAttribute("allow", "fullscreen");
+  frame.allowFullscreen = true;
+  frame.srcdoc = html;
+  stage.replaceChildren(frame);
 }
 
 async function renderCourseApp(appId) {
@@ -1965,7 +2090,9 @@ function renderProfile() {
       <div class="profile-head-text">
         <p class="eyebrow">Perfil</p>
         <h1>${state.aluno.nome}</h1>
+        ${state.instructor ? `<p class="instructor-badge">Instrutor</p>` : ""}
         <p>${state.aluno.email}</p>
+        ${state.instructor ? `<a class="primary-button instructor-link" href="#instrutor">Abrir área do instrutor</a>` : ""}
         <label class="secondary-button profile-avatar-button">
           Editar foto do perfil
           <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" class="visually-hidden-input" />
