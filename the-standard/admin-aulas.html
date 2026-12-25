@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aulas assistidas | Admin FlowCore Academy</title>
+  <meta name="theme-color" content="#061020" />
+  <link rel="icon" href="admin-icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { margin: 0; background: #eef2f6; }
+    [hidden] { display: none !important; }
+    .report { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 18px; }
+    .report-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .report-header h1 { margin: 0; font-size: 28px; }
+    .report-header a { text-decoration: none; display: inline-flex; align-items: center; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+    .filters label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+    .filters select { min-height: 42px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: inherit; background: #fff; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-soft); }
+    .panel h2 { margin: 0 0 12px; font-size: 18px; }
+    .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .hour-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
+    .hour-card strong { font-size: 22px; color: var(--cobalt); }
+    .hour-card span, .hour-card small, .muted { color: var(--muted); font-size: 13px; }
+    .rows { display: grid; gap: 8px; }
+    .row { display: grid; grid-template-columns: 44px minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; color: var(--text); text-align: left; }
+    button.row { cursor: pointer; }
+    button.row:hover { border-color: var(--ember); }
+    .row.lesson { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); }
+    .cell { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+    .cell small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .position { font-size: 20px; font-weight: 800; color: var(--cobalt); text-align: center; }
+    .bar { display: block; height: 7px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--logo-orange-light), var(--logo-orange-dark)); }
+    .badge { justify-self: start; border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 700; background: #ecfdf5; color: #166534; }
+    .badge.is-expired { background: #fef2f2; color: #991b1b; }
+    .course-title { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+    .course-title h2 { margin: 0; }
+    .status { padding: 12px; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 13px; }
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: 1fr; }
+      .row, .row.lesson { grid-template-columns: 1fr 1fr; }
+      .row .position { text-align: left; }
+      .row .name { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="report">
+    <header class="report-header">
+      <h1>Aulas assistidas</h1>
+      <a class="secondary-button" href="admin-supabase.html">Voltar ao admin</a>
+    </header>
+    <div id="status" class="status" role="status">Carregando...</div>
+    <div id="content" hidden>
+      <div class="report" style="padding:0;width:100%">
+        <section class="panel filters">
+          <label>Curso<select id="courseFilter"></select></label>
+          <label>Aluno<select id="studentFilter"></select></label>
+          <button id="clearFilters" class="secondary-button" type="button">Limpar</button>
+        </section>
+        <section class="panel">
+          <h2>Horas gravadas por curso</h2>
+          <div id="hours" class="hours"></div>
+        </section>
+        <div id="result" class="report" style="padding:0;width:100%"></div>
+      </div>
+    </div>
+  </main>
+  <div id="meter" aria-hidden="true" style="position:fixed;left:-9999px;top:0"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin-aulas.js"></script>
+</body>
+</html>

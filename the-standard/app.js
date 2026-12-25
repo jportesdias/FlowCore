@@ -1183,7 +1183,7 @@ function renderMaterialGroup(type, items) {
 }
 
 function renderCourseVideoFrame(video) {
-  return `<iframe src="${escapeAttribute(video.url)}" title="${escapeAttribute(video.titulo)}" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen fetchpriority="high"></iframe>`;
+  return `<iframe data-lesson-id="${escapeAttribute(video.id)}" src="${escapeAttribute(video.url)}" title="${escapeAttribute(video.titulo)}" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen fetchpriority="high"></iframe>`;
 }
 
 function renderCourseVideoStation(curso, videos) {
